@@ -1,29 +1,15 @@
-package main
+package bridge
 
 import (
 	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"time"
-
-	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 )
 
-const protocolVersion = 2
+const ProtocolVersion = 2
 
-var operationRegistry = buildRegistry()
-
-func baseConf() *model.Configuration {
-	conf := mutableConf
-	conf.CreationDate = time.Now().Format("2006-01-02 15:04")
-	return &conf
-}
-
-type legacyOperation func(readers []io.ReadSeeker, params map[string]interface{}, out *bytes.Buffer) error
-
-func singleOutputOp(defaultName, mime string, fn legacyOperation) OpFunc {
+func SingleOutputOp(defaultName, mime string, fn LegacyOperation) OpFunc {
 	return func(req *OpRequest, out *bytes.Buffer) ([]OutputFileDesc, map[string]interface{}, error) {
 		if err := fn(req.InputReaders(), req.Params, out); err != nil {
 			return nil, nil, err
@@ -39,55 +25,15 @@ func singleOutputOp(defaultName, mime string, fn legacyOperation) OpFunc {
 	}
 }
 
-func singlePdfOp(defaultName string, fn legacyOperation) OpFunc {
-	return singleOutputOp(defaultName, "application/pdf", fn)
+func SinglePdfOp(defaultName string, fn LegacyOperation) OpFunc {
+	return SingleOutputOp(defaultName, "application/pdf", fn)
 }
 
-func singleJsonOp(defaultName string, fn legacyOperation) OpFunc {
-	return singleOutputOp(defaultName, "application/json", fn)
+func SingleJsonOp(defaultName string, fn LegacyOperation) OpFunc {
+	return SingleOutputOp(defaultName, "application/json", fn)
 }
 
-func buildRegistry() map[string]Api {
-	apis := []Api{
-		{Name: "merge", MinFiles: 2, MultiFile: false, Fn: singlePdfOp("merged_output.pdf", merge)},
-		{Name: "rotate", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("rotated_output.pdf", rotate)},
-		{Name: "optimize", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("compressed_output.pdf", optimize)},
-		{Name: "crop", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("cropped_output.pdf", crop)},
-		{Name: "validateSignatures", MinFiles: 1, MultiFile: false, Fn: singleJsonOp("validation.json", validate)},
-		{Name: "encrypt", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("protected_output.pdf", encrypt)},
-		{Name: "unlockForm", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("unlocked_output.pdf", UnlockForm)},
-		{Name: "zoom", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("scaled_output.pdf", Zoom)},
-		{Name: "removeSignatures", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("unsigned_output.pdf", RemoveSignatures)},
-		{Name: "removePages", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("removed_pages_output.pdf", RemovePages)},
-		{Name: "extractImages", MinFiles: 1, MultiFile: true, Fn: extractImagesOp},
-		{Name: "addWaterMark", MinFiles: 1, MultiFile: false, Fn: AddWaterMarkOp},
-		{Name: "removePassword", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("decrypted_output.pdf", RemovePass)},
-		{Name: "getInfo", MinFiles: 1, MultiFile: false, Fn: singleJsonOp("info.json", GetInfo)},
-		{Name: "booklet", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("booklet_output.pdf", Booklet)},
-		{Name: "singlePage", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("single_page_output.pdf", SinglePage)},
-		{Name: "split", MinFiles: 1, MultiFile: true, Fn: splitOp},
-		{Name: "collectPages", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("rearranged_output.pdf", collectPages)},
-		{Name: "pageLayout", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("layout_output.pdf", pageLayout)},
-		{Name: "changePermissions", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("permissions_output.pdf", changePermissions)},
-		{Name: "changeMetadata", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("metadata_output.pdf", changeMetadata)},
-		{Name: "extractBookmarks", MinFiles: 1, MultiFile: false, Fn: singleJsonOp("bookmarks.json", extractBookmarks)},
-		{Name: "addBookmarks", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("bookmarks_output.pdf", addBookmarks)},
-		{Name: "overlayPdfs", MinFiles: 1, MultiFile: false, Fn: overlayPdfsOp},
-		{Name: "addPageNumbers", MinFiles: 1, MultiFile: false, Fn: singlePdfOp("numbered_output.pdf", addPageNumbers)},
-		{Name: "addStamp", MinFiles: 1, MultiFile: false, Fn: addStampOp},
-		{Name: "addAttachments", MinFiles: 1, MultiFile: false, Fn: addAttachmentsOp},
-		{Name: "createPortfolio", MinFiles: 1, MultiFile: false, Fn: createPortfolioOp},
-		{Name: "importImages", MinFiles: 1, MultiFile: false, Fn: importImagesOp},
-	}
-
-	reg := make(map[string]Api, len(apis))
-	for _, apiEntry := range apis {
-		reg[apiEntry.Name] = apiEntry
-	}
-	return reg
-}
-
-func buildManifest(reg map[string]Api) WasmManifest {
+func BuildManifest(reg map[string]Api) WasmManifest {
 	ops := make(map[string]ManifestEntry, len(reg))
 	for name, entry := range reg {
 		ops[name] = ManifestEntry{
@@ -96,7 +42,7 @@ func buildManifest(reg map[string]Api) WasmManifest {
 		}
 	}
 	return WasmManifest{
-		ProtocolVersion: protocolVersion,
+		ProtocolVersion: ProtocolVersion,
 		Operations:      ops,
 	}
 }
@@ -131,11 +77,7 @@ func estimateOutCapacity(totalInputBytes int) int {
 	return totalInputBytes + totalInputBytes/10 + 4096
 }
 
-func executeRequest(arena *BufferArena, rawReq string) (ExecResponse, error) {
-	return executeRequestWithRegistry(operationRegistry, arena, rawReq)
-}
-
-func executeRequestWithRegistry(reg map[string]Api, arena *BufferArena, rawReq string) (ExecResponse, error) {
+func ExecuteRequest(reg map[string]Api, arena *BufferArena, rawReq string) (ExecResponse, error) {
 	var req ExecRequest
 	if err := json.Unmarshal([]byte(rawReq), &req); err != nil {
 		return ExecResponse{}, fmt.Errorf("request JSON inválido: %w", err)
@@ -177,11 +119,7 @@ func executeRequestWithRegistry(reg map[string]Api, arena *BufferArena, rawReq s
 	}, nil
 }
 
-func executePipeline(arena *BufferArena, rawReq string) (ExecResponse, error) {
-	return executePipelineWithRegistry(operationRegistry, arena, rawReq)
-}
-
-func executePipelineWithRegistry(reg map[string]Api, arena *BufferArena, rawReq string) (ExecResponse, error) {
+func ExecutePipeline(reg map[string]Api, arena *BufferArena, rawReq string) (ExecResponse, error) {
 	var req PipelineRequest
 	if err := json.Unmarshal([]byte(rawReq), &req); err != nil {
 		return ExecResponse{}, fmt.Errorf("pipeline JSON inválido: %w", err)

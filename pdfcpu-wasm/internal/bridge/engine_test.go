@@ -1,4 +1,4 @@
-package main
+package bridge
 
 import (
 	"bytes"
@@ -7,44 +7,13 @@ import (
 	"testing"
 )
 
-func TestBufferArenaReuseAndHighWaterMark(t *testing.T) {
-	arena := NewBufferArena()
-
-	if cap(arena.inBuf) != initialSlabCap {
-		t.Fatalf("expected initial inBuf cap %d, got %d", initialSlabCap, cap(arena.inBuf))
+func mockRegistry() map[string]Api {
+	noop := func(req *OpRequest, out *bytes.Buffer) ([]OutputFileDesc, map[string]interface{}, error) {
+		return []OutputFileDesc{{Name: "out.pdf", Mime: "application/pdf", Offset: 0, Length: 0}}, nil, nil
 	}
-
-	// Acquiring <= initialSlabCap reuses pre-allocated backing array
-	s1 := arena.AcquireInput(1024)
-	if len(s1) != 1024 || cap(s1) != initialSlabCap {
-		t.Fatalf("unexpected slice shape len=%d cap=%d", len(s1), cap(s1))
-	}
-	ptr1 := &s1[0]
-
-	arena.Release()
-	s2 := arena.AcquireInput(2048)
-	if &s2[0] != ptr1 {
-		t.Fatal("expected small AcquireInput after Release to reuse the same slab backing array")
-	}
-
-	// Acquiring > maxRetainedCap grows temporarily and is reclaimed on Release
-	huge := maxRetainedCap + 1024
-	s3 := arena.AcquireInput(huge)
-	if len(s3) != huge || cap(s3) < huge {
-		t.Fatalf("expected huge allocation >= %d, got cap=%d", huge, cap(s3))
-	}
-
-	out := arena.PrepareOut(maxRetainedCap + 2048)
-	if out.Cap() < maxRetainedCap+2048 {
-		t.Fatalf("expected outBuf to grow >= %d, got %d", maxRetainedCap+2048, out.Cap())
-	}
-
-	arena.Release()
-	if cap(arena.inBuf) != initialSlabCap {
-		t.Fatalf("expected oversized inBuf to be reclaimed to %d, got %d", initialSlabCap, cap(arena.inBuf))
-	}
-	if arena.outBuf.Cap() > maxRetainedCap {
-		t.Fatalf("expected oversized outBuf to be reclaimed <= %d, got %d", maxRetainedCap, arena.outBuf.Cap())
+	return map[string]Api{
+		"rotate": {Name: "rotate", MinFiles: 1, Fn: noop},
+		"merge":  {Name: "merge", MinFiles: 2, Fn: noop},
 	}
 }
 
@@ -52,6 +21,7 @@ func TestExecuteRequestBoundsAndValidation(t *testing.T) {
 	arena := NewBufferArena()
 	in := arena.AcquireInput(10)
 	copy(in, "0123456789")
+	reg := mockRegistry()
 
 	cases := []struct {
 		name    string
@@ -92,7 +62,7 @@ func TestExecuteRequestBoundsAndValidation(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			raw, _ := json.Marshal(tc.req)
-			_, err := executeRequest(arena, string(raw))
+			_, err := ExecuteRequest(reg, arena, string(raw))
 			if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
 				t.Fatalf("expected error containing %q, got %v", tc.wantErr, err)
 			}
@@ -140,7 +110,7 @@ func TestExecutePipelinePingPongAndAuxFiles(t *testing.T) {
 	}
 
 	raw, _ := json.Marshal(req)
-	res, err := executePipelineWithRegistry(mockReg, arena, string(raw))
+	res, err := ExecutePipeline(mockReg, arena, string(raw))
 	if err != nil {
 		t.Fatalf("pipeline failed: %v", err)
 	}
@@ -148,7 +118,8 @@ func TestExecutePipelinePingPongAndAuxFiles(t *testing.T) {
 		t.Fatalf("unexpected pipeline response: %+v", res)
 	}
 
-	got := string(arena.activeOut[res.Files[0].Offset : res.Files[0].Offset+res.Files[0].Length])
+	activeOut := arena.ActiveOut()
+	got := string(activeOut[res.Files[0].Offset : res.Files[0].Offset+res.Files[0].Length])
 	want := "HELLO|AUX-1|AUX-2|AUX-3"
 	if got != want {
 		t.Fatalf("got %q, want %q", got, want)

@@ -1,4 +1,4 @@
-package main
+package bridge
 
 import (
 	"bytes"
@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	initialSlabCap = 4 << 20  // 4 MiB pre-allocated slab covers common PDFs without growth
-	maxRetainedCap = 32 << 20 // 32 MiB high-water mark: reclaim oversized buffers after use
+	InitialSlabCap = 4 << 20  // 4 MiB pre-allocated slab covers common PDFs without growth
+	MaxRetainedCap = 32 << 20 // 32 MiB high-water mark: reclaim oversized buffers after use
 )
 
 // BufferArena manages reusable contiguous buffers in WASM linear memory
@@ -24,9 +24,9 @@ type BufferArena struct {
 
 func NewBufferArena() *BufferArena {
 	a := &BufferArena{
-		inBuf: make([]byte, 0, initialSlabCap),
+		inBuf: make([]byte, 0, InitialSlabCap),
 	}
-	a.outBuf.Grow(initialSlabCap)
+	a.outBuf.Grow(InitialSlabCap)
 	return a
 }
 
@@ -85,6 +85,12 @@ func (a *BufferArena) PinOutput(b []byte) uintptr {
 	return uintptr(unsafe.Pointer(&b[0]))
 }
 
+func (a *BufferArena) ActiveOut() []byte {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.activeOut
+}
+
 func (a *BufferArena) Release() {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -92,22 +98,22 @@ func (a *BufferArena) Release() {
 	a.activeOut = nil
 	shouldGC := false
 
-	if cap(a.inBuf) > maxRetainedCap {
-		a.inBuf = make([]byte, 0, initialSlabCap)
+	if cap(a.inBuf) > MaxRetainedCap {
+		a.inBuf = make([]byte, 0, InitialSlabCap)
 		shouldGC = true
 	} else {
 		a.inBuf = a.inBuf[:0]
 	}
 
-	if a.outBuf.Cap() > maxRetainedCap {
+	if a.outBuf.Cap() > MaxRetainedCap {
 		a.outBuf = bytes.Buffer{}
-		a.outBuf.Grow(initialSlabCap)
+		a.outBuf.Grow(InitialSlabCap)
 		shouldGC = true
 	} else {
 		a.outBuf.Reset()
 	}
 
-	if a.scratchBuf.Cap() > maxRetainedCap {
+	if a.scratchBuf.Cap() > MaxRetainedCap {
 		a.scratchBuf = bytes.Buffer{}
 		shouldGC = true
 	} else {

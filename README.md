@@ -11,7 +11,7 @@ O **Aurora** elimina a dependência do backend Java/Spring do Stirling-PDF, move
 ### Principais características
 
 - **Processamento local via WebAssembly**: manipulação de PDFs diretamente no navegador com `pdfcpu` compilado em Go WASM — nenhum arquivo é enviado para servidores.
-- **Ponte Protocolo v2 (Zero-Copy + Worker)**: separação entre Plano de Controle (JSON com `role`, `name`, `mime`, `offset`, `length`) e Plano de Dados (`BufferArena` reutilizável na memória linear WASM), com streaming direto do `File`, suporte a encadeamento *ping-pong* no Go (`pdfcpuPipeline`) e reciclagem automática do Worker (`> 128 MiB` ou após 2 min ocioso) para devolver RAM ao SO.
+- **Ponte Protocolo v2 (Zero-Copy + Worker)**: separação entre Plano de Controle (JSON com `role`, `name`, `mime`, `offset`, `length`) e Plano de Dados (`BufferArena` reutilizável em [`pdfcpu-wasm/internal/bridge/arena.go`](pdfcpu-wasm/internal/bridge/arena.go)), com streaming direto do `File`, suporte a encadeamento *ping-pong* no Go (`pdfcpuPipeline`) e reciclagem automática do Worker (`> 128 MiB` ou após 2 min ocioso) para devolver RAM ao SO.
 - **Interface do upstream `v3.5.0`**: viewer com régua, SuperSearch, editor de texto (`pdfTextEditor`), assinatura, anotações, redação e miniaturas, via `@embedpdf/*`, `pdfjs-dist` e `@cantoo/pdf-lib`.
 - **Sem nuvem nem telemetria**: OneDrive, Google Drive, PostHog e documentação da API REST foram removidos/stubbados.
 
@@ -19,7 +19,7 @@ O **Aurora** elimina a dependência do backend Java/Spring do Stirling-PDF, move
 
 ## Ferramentas Disponíveis via WASM (`pdfcpu`)
 
-Os métodos abaixo são registrados em [`pdfcpu-wasm/cmd/wasm/engine.go`](pdfcpu-wasm/cmd/wasm/engine.go), expostos pelo manifesto (`pdfcpuGetManifest`) e consumidos via [`src/brain/pdf-cpu.ts`](src/brain/pdf-cpu.ts):
+Os métodos abaixo são registrados em [`pdfcpu-wasm/internal/ops/registry.go`](pdfcpu-wasm/internal/ops/registry.go), expostos pelo manifesto (`pdfcpuGetManifest`) e consumidos via [`src/brain/pdf-cpu.ts`](src/brain/pdf-cpu.ts):
 
 | Operação | Método no Engine | Hook / Origem |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ Recomenda-se aplicar o resultado em uma branch separada e validar com `npm run l
 npm run typecheck                 # tsc --noEmit
 npm run lint                      # oxlint (type-aware)
 npm test                          # vitest
-cd pdfcpu-wasm && go test ./cmd/wasm  # testes unitários do motor Go WASM
+cd pdfcpu-wasm && go test ./...  # testes unitários do motor Go WASM
 npx playwright test               # E2E
 ```
 

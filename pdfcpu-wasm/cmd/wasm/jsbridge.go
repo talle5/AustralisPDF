@@ -8,6 +8,8 @@ import (
 	"runtime/debug"
 	"syscall/js"
 	"unsafe"
+
+	"github.com/talles/pdfcpu-wasm/internal/bridge"
 )
 
 func jsPromise(fn func(resolve, reject js.Value)) js.Value {
@@ -23,8 +25,8 @@ func jsPromise(fn func(resolve, reject js.Value)) js.Value {
 	return js.Global().Get("Promise").New(handler)
 }
 
-func registerBridge(arena *BufferArena) {
-	manifestJSON, err := json.Marshal(buildManifest(operationRegistry))
+func registerBridge(reg map[string]bridge.Api, arena *bridge.BufferArena) {
+	manifestJSON, err := json.Marshal(bridge.BuildManifest(reg))
 	if err != nil {
 		panic(fmt.Sprintf("falha ao serializar manifesto WASM: %v", err))
 	}
@@ -46,7 +48,7 @@ func registerBridge(arena *BufferArena) {
 		return uint32(uintptr(unsafe.Pointer(&slice[0])))
 	}))
 
-	runAsync := func(fn func(rawReq string) (ExecResponse, error)) js.Func {
+	runAsync := func(fn func(rawReq string) (bridge.ExecResponse, error)) js.Func {
 		return js.FuncOf(func(this js.Value, args []js.Value) any {
 			return jsPromise(func(resolve, reject js.Value) {
 				defer func() {
@@ -82,12 +84,12 @@ func registerBridge(arena *BufferArena) {
 		})
 	}
 
-	js.Global().Set("pdfcpuExec", runAsync(func(rawReq string) (ExecResponse, error) {
-		return executeRequest(arena, rawReq)
+	js.Global().Set("pdfcpuExec", runAsync(func(rawReq string) (bridge.ExecResponse, error) {
+		return bridge.ExecuteRequest(reg, arena, rawReq)
 	}))
 
-	js.Global().Set("pdfcpuPipeline", runAsync(func(rawReq string) (ExecResponse, error) {
-		return executePipeline(arena, rawReq)
+	js.Global().Set("pdfcpuPipeline", runAsync(func(rawReq string) (bridge.ExecResponse, error) {
+		return bridge.ExecutePipeline(reg, arena, rawReq)
 	}))
 
 	js.Global().Set("pdfcpuRelease", js.FuncOf(func(this js.Value, args []js.Value) any {
