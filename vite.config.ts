@@ -124,6 +124,7 @@ export default defineConfig(async ({ mode, command }) => {
     .filter(Boolean);
 
   const isVercel = process.env.VERCEL === "1";
+  const isTauri = Boolean(process.env.TAURI_ENV_PLATFORM);
   const wasmCopyTargets = [
     { src: "pdfcpu-wasm/pdfcpu.wasm", dest: "wasm" },
     { src: "pdfcpu-wasm/wasm_exec.js", dest: "wasm" },
@@ -234,7 +235,7 @@ export default defineConfig(async ({ mode, command }) => {
     // relative URLs (manifest.json, favicon) against the base's *directory*.
     base: runSubpath
       ? `/${runSubpath}/`
-      : isVercel || process.env.VITE_BUILD_FOR_PREVIEW === "1"
+      : isVercel || isTauri || process.env.VITE_BUILD_FOR_PREVIEW === "1"
         ? "/"
         : "./",
   };

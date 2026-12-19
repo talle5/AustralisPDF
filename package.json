@@ -75,7 +75,11 @@
     "lint": "oxlint",
     "test": "vitest run",
     "wasm:build": "cd pdfcpu-wasm && GOOS=js GOARCH=wasm go build -trimpath -ldflags=\"-s -w\" -o pdfcpu.wasm ./cmd/wasm && cp \"$(go env GOROOT)/lib/wasm/wasm_exec.js\" ./wasm_exec.js",
-    "wasm:fetch": "node scripts/fetch-wasm.mjs"
+    "wasm:fetch": "node scripts/fetch-wasm.mjs",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:appimage": "bash scripts/build-appimage.sh"
   },
   "browserslist": {
     "production": [

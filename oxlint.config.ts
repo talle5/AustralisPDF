@@ -89,6 +89,7 @@ export default defineConfig({
     "pdfcpu-wasm",
     "playwright-report",
     "public",
+    "src-tauri",
     "test-results",
     "tests/e2e",
   ],

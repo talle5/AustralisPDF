@@ -1,10 +1,10 @@
 [package]
-name = "app"
+name = "aurora"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
-license = ""
-repository = ""
+description = "Aurora - 100% client-side PDF editor"
+authors = ["Talles André"]
+license = "MIT"
+repository = "https://github.com/talle5/aurora"
 edition = "2024"
 rust-version = "1.92"
 
@@ -23,3 +23,10 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 tauri = { version = "2.13.1", features = [] }
 tauri-plugin-log = "2"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
