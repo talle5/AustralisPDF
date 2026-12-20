@@ -123,7 +123,7 @@ func TestExtraPdfcpuOperationsEndToEnd(t *testing.T) {
 
 	// 4. changeMetadata
 	_ = runSinglePdfOp(t, reg, "changeMetadata", pdf3, map[string]interface{}{
-		"title":  "Aurora Test",
+		"title":  "AustralisPDF Test",
 		"author": "Talles",
 	})
 

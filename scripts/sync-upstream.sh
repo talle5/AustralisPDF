@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Transforma um clone limpo do upstream Stirling-Tools/Stirling-PDF no fork Aurora
+# Transforma um clone limpo do upstream Stirling-Tools/Stirling-PDF no fork AustralisPDF
 # usando operações simples de rm -rf, mv e cp + bypass automático das ferramentas
 # que ainda não foram portadas para WASM.
 #
@@ -9,11 +9,11 @@ set -euo pipefail
 #   bash scripts/sync-upstream.sh [OUTPUT_DIR] [UPSTREAM_REF] [--build]
 #
 # Exemplos:
-#   bash scripts/sync-upstream.sh /tmp/aurora-upstream-test main --build
-#   bash scripts/sync-upstream.sh /tmp/aurora-upstream-test v2.x.y
+#   bash scripts/sync-upstream.sh /tmp/australis-pdf-upstream-test main --build
+#   bash scripts/sync-upstream.sh /tmp/australis-pdf-upstream-test v2.x.y
 
-AURORA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUTPUT_DIR="${1:-/tmp/aurora-upstream-sync}"
+AUSTRALIS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUTPUT_DIR="${1:-/tmp/australis-pdf-upstream-sync}"
 UPSTREAM_REF="${2:-main}"
 RUN_BUILD="false"
 
@@ -132,41 +132,41 @@ rm -rf src/editor src/core \
   .oxfmtrc.json \
   stylelint.config.mjs
 
-echo "==> 5. Copiando overlay exclusivo do Aurora..."
+echo "==> 5. Copiando overlay exclusivo do AustralisPDF..."
 # Motor Go WASM + ponte JS <-> WASM
-cp -a "$AURORA_ROOT/pdfcpu-wasm" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/src/brain" "$OUTPUT_DIR/src/"
+cp -a "$AUSTRALIS_ROOT/pdfcpu-wasm" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/src/brain" "$OUTPUT_DIR/src/"
 
-# Hooks WASM do Aurora (descobertos dinamicamente por @app/brain)
+# Hooks WASM do AustralisPDF (descobertos dinamicamente por @app/brain)
 while IFS= read -r rel; do
   mkdir -p "$OUTPUT_DIR/$(dirname "$rel")"
-  cp -a "$AURORA_ROOT/$rel" "$OUTPUT_DIR/$rel"
-done < <(cd "$AURORA_ROOT" && grep -rl "@app/brain" src/ | sort)
+  cp -a "$AUSTRALIS_ROOT/$rel" "$OUTPUT_DIR/$rel"
+done < <(cd "$AUSTRALIS_ROOT" && grep -rl "@app/brain" src/ | sort)
 
-# Infraestrutura, configs e stubs client-side do Aurora
+# Infraestrutura, configs e stubs client-side do AustralisPDF
 mkdir -p "$OUTPUT_DIR/.github/workflows" "$OUTPUT_DIR/scripts" "$OUTPUT_DIR/src/services" "$OUTPUT_DIR/src/utils" "$OUTPUT_DIR/src/tools/formFill"
-cp -a "$AURORA_ROOT/.github/workflows/release-wasm.yml" "$OUTPUT_DIR/.github/workflows/"
-cp -a "$AURORA_ROOT/vercel.json" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/LICENCE" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/NOTICE" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/README.md" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/.gitignore" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/vite-env.d.ts" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/vite.config.ts" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/vitest.config.ts" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/oxlint.config.ts" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/tsconfig.json" "$OUTPUT_DIR/"
-cp -a "$AURORA_ROOT/scripts/fetch-wasm.mjs" "$OUTPUT_DIR/scripts/"
-cp -a "$AURORA_ROOT/scripts/bypass-tool.ts" "$OUTPUT_DIR/scripts/"
-cp -a "$AURORA_ROOT/src/global.d.ts" "$OUTPUT_DIR/src/"
-cp -a "$AURORA_ROOT/src/routes/docsRoute.ts" "$OUTPUT_DIR/src/routes/"
-cp -a "$AURORA_ROOT/src/components/layout/AppRoot.tsx" "$OUTPUT_DIR/src/components/layout/"
-cp -a "$AURORA_ROOT/src/services/analytics.ts" "$OUTPUT_DIR/src/services/"
-cp -a "$AURORA_ROOT/src/services/oneDrivePickerService.ts" "$OUTPUT_DIR/src/services/"
-cp -a "$AURORA_ROOT/src/services/googleDrivePickerService.ts" "$OUTPUT_DIR/src/services/"
+cp -a "$AUSTRALIS_ROOT/.github/workflows/release-wasm.yml" "$OUTPUT_DIR/.github/workflows/"
+cp -a "$AUSTRALIS_ROOT/vercel.json" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/LICENCE" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/NOTICE" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/README.md" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/.gitignore" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/vite-env.d.ts" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/vite.config.ts" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/vitest.config.ts" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/oxlint.config.ts" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/tsconfig.json" "$OUTPUT_DIR/"
+cp -a "$AUSTRALIS_ROOT/scripts/fetch-wasm.mjs" "$OUTPUT_DIR/scripts/"
+cp -a "$AUSTRALIS_ROOT/scripts/bypass-tool.ts" "$OUTPUT_DIR/scripts/"
+cp -a "$AUSTRALIS_ROOT/src/global.d.ts" "$OUTPUT_DIR/src/"
+cp -a "$AUSTRALIS_ROOT/src/routes/docsRoute.ts" "$OUTPUT_DIR/src/routes/"
+cp -a "$AUSTRALIS_ROOT/src/components/layout/AppRoot.tsx" "$OUTPUT_DIR/src/components/layout/"
+cp -a "$AUSTRALIS_ROOT/src/services/analytics.ts" "$OUTPUT_DIR/src/services/"
+cp -a "$AUSTRALIS_ROOT/src/services/oneDrivePickerService.ts" "$OUTPUT_DIR/src/services/"
+cp -a "$AUSTRALIS_ROOT/src/services/googleDrivePickerService.ts" "$OUTPUT_DIR/src/services/"
 cat > "$OUTPUT_DIR/src/hooks/usePosthogTracking.ts" <<'EOF'
 export function usePosthogTracking(): void {
-  // No-op: client-only Aurora build without PostHog
+  // No-op: client-only AustralisPDF build without PostHog
 }
 EOF
 # Stubs client-side apenas quando o arquivo não existir no upstream
@@ -175,9 +175,9 @@ for stub in \
   src/utils/automationExecutor.ts \
   src/tools/formFill/formApi.ts \
   src/tools/SharedSign.tsx; do
-  if [[ ! -f "$OUTPUT_DIR/$stub" && -f "$AURORA_ROOT/$stub" ]]; then
+  if [[ ! -f "$OUTPUT_DIR/$stub" && -f "$AUSTRALIS_ROOT/$stub" ]]; then
     mkdir -p "$OUTPUT_DIR/$(dirname "$stub")"
-    cp -a "$AURORA_ROOT/$stub" "$OUTPUT_DIR/$stub"
+    cp -a "$AUSTRALIS_ROOT/$stub" "$OUTPUT_DIR/$stub"
   fi
 done
 
@@ -185,7 +185,7 @@ echo "==> 6. Ajustando aliases (@app/* e @editor/*) e package.json..."
 node -e '
 const fs = require("node:fs");
 
-// tsconfig.json: gera limpo suportando tanto @app/* (hooks Aurora) quanto @editor/* (upstream novo)
+// tsconfig.json: gera limpo suportando tanto @app/* (hooks AustralisPDF) quanto @editor/* (upstream novo)
 const ts = {
   compilerOptions: {
     target: "es2022",
@@ -219,7 +219,7 @@ if (!viteCfg.includes("\"@editor\"")) {
 
 // package.json: mantém as deps atualizadas do upstream (ex.: lucide-static) e remove o que não usamos
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-pkg.name = "aurora";
+pkg.name = "australis-pdf";
 pkg.license = "MIT";
 delete pkg.proxy;
 delete pkg.depcheck;

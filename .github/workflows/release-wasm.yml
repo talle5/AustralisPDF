@@ -166,7 +166,7 @@ jobs:
           BR_SIZE=$(du -h pdfcpu.wasm.br | cut -f1)
 
           cat > /tmp/release-notes.md <<EOF
-          ## Aurora WebAssembly (\`${TAG}\`)
+          ## AustralisPDF WebAssembly (\`${TAG}\`)
 
           - **Commit**: \`${GITHUB_SHA}\`
           - **Go**: \`${GO_VERSION}\`

@@ -28,7 +28,7 @@ export NO_STRIP="${NO_STRIP:-true}"
 # Permite executar linuxdeploy/appimagetool mesmo sem FUSE 2
 export APPIMAGE_EXTRACT_AND_RUN="${APPIMAGE_EXTRACT_AND_RUN:-1}"
 
-echo "==> Gerando AppImage do Aurora..."
+echo "==> Gerando AppImage do AustralisPDF..."
 npx tauri build --bundles appimage "$@"
 
 APPIMAGE_DIR="src-tauri/target/release/bundle/appimage"

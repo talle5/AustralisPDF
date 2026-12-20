@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Aurora",
+  "productName": "AustralisPDF",
   "version": "0.1.0",
-  "identifier": "io.github.talle5.aurora",
+  "identifier": "io.github.talle5.australis-pdf",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Aurora",
+        "title": "AustralisPDF",
         "width": 1280,
         "height": 800,
         "minWidth": 960,
@@ -30,7 +30,7 @@
     "targets": "all",
     "category": "Productivity",
     "shortDescription": "100% client-side PDF editor powered by WebAssembly",
-    "longDescription": "Aurora is a 100% client-side PDF editor and toolkit running locally via WebAssembly (Go pdfcpu + PDFium).",
+    "longDescription": "AustralisPDF is a 100% client-side PDF editor and toolkit running locally via WebAssembly (Go pdfcpu + PDFium).",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

@@ -1,4 +1,4 @@
-# Aurora
+# AustralisPDF
 
 Editor e suíte de ferramentas PDF **100% client-side**, construído sobre a interface do [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) (baseada na versão **`v3.5.0`**). O processamento dos documentos roda localmente no navegador via **WebAssembly (Go + `pdfcpu` e C++ PDFium)**.
 
@@ -6,7 +6,7 @@ Editor e suíte de ferramentas PDF **100% client-side**, construído sobre a int
 
 ## Visão Geral
 
-O **Aurora** elimina a dependência do backend Java/Spring do Stirling-PDF, movendo o processamento para o cliente através de um módulo Go compilado para WebAssembly (`pdfcpu.wasm`), executado em um **Dedicated Web Worker** ([`src/workers/pdfcpuWorker.ts`](src/workers/pdfcpuWorker.ts)) e coordenado pela ponte em [`src/brain/`](src/brain/).
+O **AustralisPDF** elimina a dependência do backend Java/Spring do Stirling-PDF, movendo o processamento para o cliente através de um módulo Go compilado para WebAssembly (`pdfcpu.wasm`), executado em um **Dedicated Web Worker** ([`src/workers/pdfcpuWorker.ts`](src/workers/pdfcpuWorker.ts)) e coordenado pela ponte em [`src/brain/`](src/brain/).
 
 ### Principais características
 
@@ -136,8 +136,8 @@ Acompanhamento do porte das **51 operações** do upstream para execução 100% 
 ### Instalação e desenvolvimento
 
 ```bash
-git clone https://github.com/talle5/aurora.git
-cd aurora
+git clone https://github.com/talle5/AustralisPDF.git
+cd AustralisPDF
 npm install
 npm run wasm:fetch   # baixa pdfcpu.wasm + wasm_exec.js da Release wasm-latest
 npm run dev          # http://localhost:5173
@@ -179,10 +179,10 @@ VITE_WASM_BASE_URL=https://sua-cdn.exemplo.com/wasm/wasm-v1.0.0
 
 ## Sincronizando com o Upstream
 
-O script [`scripts/sync-upstream.sh`](scripts/sync-upstream.sh) baixa uma tag do Stirling-PDF, remove as camadas proprietárias/SaaS/desktop, achata `frontend/src/editor/core/` → `src/` e reaplica o overlay do Aurora (WASM, Worker, hooks, stubs, configs):
+O script [`scripts/sync-upstream.sh`](scripts/sync-upstream.sh) baixa uma tag do Stirling-PDF, remove as camadas proprietárias/SaaS/desktop, achata `frontend/src/editor/core/` → `src/` e reaplica o overlay do AustralisPDF (WASM, Worker, hooks, stubs, configs):
 
 ```bash
-bash scripts/sync-upstream.sh /tmp/aurora-novo v3.5.0
+bash scripts/sync-upstream.sh /tmp/australis-pdf-novo v3.5.0
 ```
 
 Recomenda-se aplicar o resultado em uma branch separada e validar com `npm run lint` e `VERCEL=1 npm run build` antes do merge.

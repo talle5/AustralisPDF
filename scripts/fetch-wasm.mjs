@@ -15,7 +15,7 @@ function formatSize(bytes) {
 }
 
 async function downloadFile(url, dest) {
-  const headers = { "User-Agent": "aurora-wasm-fetcher" };
+  const headers = { "User-Agent": "australis-pdf-wasm-fetcher" };
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
@@ -45,7 +45,7 @@ async function main() {
     return;
   }
 
-  const repo = process.env.WASM_GITHUB_REPO || "talle5/aurora";
+  const repo = process.env.WASM_GITHUB_REPO || "talle5/AustralisPDF";
   const tag = process.env.WASM_RELEASE_TAG || "wasm-latest";
   const releaseBaseUrl = `https://github.com/${repo}/releases/download/${tag}`;
 

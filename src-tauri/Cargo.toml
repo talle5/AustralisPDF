@@ -1,10 +1,10 @@
 [package]
-name = "aurora"
+name = "australis-pdf"
 version = "0.1.0"
-description = "Aurora - 100% client-side PDF editor"
+description = "AustralisPDF - 100% client-side PDF editor"
 authors = ["Talles André"]
 license = "MIT"
-repository = "https://github.com/talle5/aurora"
+repository = "https://github.com/talle5/AustralisPDF"
 edition = "2024"
 rust-version = "1.92"
 
