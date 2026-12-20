@@ -1,0 +1,196 @@
+name: Build & Release AppImage
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (ex: v0.1.0). Deixe vazio para atualizar appimage-latest."
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Marcar release como pre-release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-appimage-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: pdfcpu-wasm/go.mod
+          cache-dependency-path: pdfcpu-wasm/go.sum
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Install system dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libglib2.0-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libssl-dev \
+            libxdo-dev \
+            patchelf \
+            pkg-config \
+            build-essential \
+            curl \
+            wget \
+            file
+
+      - name: Determine release metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && -n "${{ inputs.tag }}" ]]; then
+            TAG="${{ inputs.tag }}"
+          elif [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="appimage-latest"
+          fi
+
+          if [[ "$TAG" == "appimage-latest" ]]; then
+            IS_ROLLING="true"
+          else
+            IS_ROLLING="false"
+          fi
+
+          GO_VERSION="$(go version | awk '{print $3}')"
+          RUST_VERSION="$(rustc --version | awk '{print $2}')"
+          NODE_VERSION="$(node --version)"
+          {
+            echo "tag=$TAG"
+            echo "is_rolling=$IS_ROLLING"
+            echo "go_version=$GO_VERSION"
+            echo "rust_version=$RUST_VERSION"
+            echo "node_version=$NODE_VERSION"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build WebAssembly module
+        run: npm run wasm:build
+
+      - name: Build AppImage
+        run: bash scripts/build-appimage.sh
+
+      - name: Collect AppImage artifacts and checksums
+        run: |
+          set -euo pipefail
+          OUT_DIR="$GITHUB_WORKSPACE/appimage-dist"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR"
+
+          shopt -s nullglob
+          IMAGES=(src-tauri/target/release/bundle/appimage/*.AppImage)
+          if (( ${#IMAGES[@]} == 0 )); then
+            echo "::error::Nenhum arquivo .AppImage encontrado em src-tauri/target/release/bundle/appimage"
+            exit 1
+          fi
+
+          cp "${IMAGES[@]}" "$OUT_DIR/"
+          (cd "$OUT_DIR" && sha256sum *.AppImage > SHA256SUMS.txt)
+          ls -lh "$OUT_DIR"
+
+      - name: Publish GitHub Release
+        working-directory: ${{ github.workspace }}/appimage-dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          IS_ROLLING: ${{ steps.meta.outputs.is_rolling }}
+          GO_VERSION: ${{ steps.meta.outputs.go_version }}
+          RUST_VERSION: ${{ steps.meta.outputs.rust_version }}
+          NODE_VERSION: ${{ steps.meta.outputs.node_version }}
+          PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
+        run: |
+          set -euo pipefail
+          REPO="${{ github.repository }}"
+          BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
+
+          if [[ "$IS_ROLLING" == "true" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -f "$TAG" "$GITHUB_SHA"
+            git push -f origin "refs/tags/$TAG"
+          fi
+
+          shopt -s nullglob
+          IMAGES=(*.AppImage)
+          FIRST_IMAGE="${IMAGES[0]}"
+
+          TABLE_ROWS=""
+          for img in "${IMAGES[@]}"; do
+            SIZE="$(du -h "$img" | cut -f1)"
+            TABLE_ROWS+="| \`${img}\` | ${SIZE} | ${BASE_URL}/${img} |"$'\n'
+          done
+
+          cat > /tmp/release-notes.md <<EOF
+          ## AustralisPDF AppImage (\`${TAG}\`)
+
+          - **Commit**: \`${GITHUB_SHA}\`
+          - **Node**: \`${NODE_VERSION}\` | **Go**: \`${GO_VERSION}\` | **Rust**: \`${RUST_VERSION}\`
+
+          ### Artefatos
+          | Arquivo | Tamanho | URL Direta |
+          | --- | --- | --- |
+          ${TABLE_ROWS}| \`SHA256SUMS.txt\` | - | ${BASE_URL}/SHA256SUMS.txt |
+
+          ### Como executar
+          \`\`\`bash
+          chmod +x ${FIRST_IMAGE}
+          ./${FIRST_IMAGE}
+          \`\`\`
+
+          ### SHA-256
+          \`\`\`
+          $(cat SHA256SUMS.txt)
+          \`\`\`
+          EOF
+
+          ASSETS=("${IMAGES[@]}" SHA256SUMS.txt)
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            gh release edit "$TAG" --title "AppImage ${TAG}" --notes-file /tmp/release-notes.md
+          else
+            FLAGS=(--title "AppImage ${TAG}" --notes-file /tmp/release-notes.md)
+            if [[ "$PRERELEASE" == "true" ]]; then
+              FLAGS+=(--prerelease)
+            fi
+            gh release create "$TAG" "${ASSETS[@]}" "${FLAGS[@]}"
+          fi
