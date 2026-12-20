@@ -20,7 +20,6 @@ export const ROOT_FOLDER_ID: null = null;
  * is `remoteStorageId == null`.
  */
 export const LOCAL_PSEUDO_FOLDER_ID = "__local__" as const;
-export type LocalPseudoFolderId = typeof LOCAL_PSEUDO_FOLDER_ID;
 
 /** Default colour palette used when no explicit colour is provided. */
 export const FOLDER_COLOR_PALETTE = [

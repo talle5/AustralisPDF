@@ -5,6 +5,3 @@
  * portal (core, desktop) must never resolve @processor.
  */
 export const PORTAL_BASENAME = "/processor";
-
-/** Here because whoever links to the review screen and whoever renders it are in different layers. */
-export const PORTAL_REVIEW_PATH = "/review";

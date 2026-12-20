@@ -175,17 +175,6 @@ export const getConversionEndpoints = (
   return Array.from(endpoints);
 };
 
-export const getAllApplicationEndpoints = (
-  registry: ToolRegistry,
-  extensionToEndpoint?: Record<string, Record<string, string>>,
-): string[] => {
-  const toolEp = getAllEndpoints(registry);
-  const convEp = extensionToEndpoint
-    ? getConversionEndpoints(extensionToEndpoint)
-    : [];
-  return Array.from(new Set([...toolEp, ...convEp]));
-};
-
 /**
  * Default workbench for tools that don't specify one
  * Returns null to trigger the default case in Workbench component (ToolRenderer)
@@ -204,16 +193,6 @@ export const getToolWorkbench = (tool: ToolRegistryEntry): WorkbenchType => {
  */
 export const getToolUrlPath = (toolId: string): string => {
   return `/${toolId.replace(/([A-Z])/g, "-$1").toLowerCase()}`;
-};
-
-/**
- * Check if a tool ID exists in the registry
- */
-export const isValidToolId = (
-  toolId: string,
-  registry: ToolRegistry,
-): boolean => {
-  return toolId in registry;
 };
 
 /**

@@ -8,8 +8,6 @@ import {
 } from "@editor/tools/formFill/fieldBundle";
 import type {
   FormField,
-  NewFieldDefinition,
-  ModifyFieldDefinition,
   FieldEditBatch,
   FieldEditResult,
   SkippedFieldEdit,
@@ -101,44 +99,6 @@ export async function extractFormFieldsXlsx(
   return response.data;
 }
 
-/** POST /api/v1/form/add-fields: create fields, returns the updated PDF blob. */
-export async function addFormFields(
-  file: File | Blob,
-  fields: NewFieldDefinition[],
-): Promise<Blob> {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append(
-    "fields",
-    new Blob([JSON.stringify(fields)], { type: "application/json" }),
-  );
-
-  const response = await apiClient.post("/api/v1/form/add-fields", formData, {
-    responseType: "blob",
-  });
-  return response.data;
-}
-
-/** POST /api/v1/form/modify-fields: rename/retype/move/resize, returns the updated PDF blob. */
-export async function modifyFormFields(
-  file: File | Blob,
-  updates: ModifyFieldDefinition[],
-): Promise<Blob> {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append(
-    "updates",
-    new Blob([JSON.stringify(updates)], { type: "application/json" }),
-  );
-
-  const response = await apiClient.post(
-    "/api/v1/form/modify-fields",
-    formData,
-    { responseType: "blob" },
-  );
-  return response.data;
-}
-
 /**
  * POST /api/v1/form/edit-fields: add + modify + delete in one request. Asks for the field list in
  * the same response where the browser can unpack it, which saves uploading the result back again.
@@ -192,24 +152,4 @@ function parseSkippedEdits(raw: unknown): SkippedFieldEdit[] {
   } catch {
     return [];
   }
-}
-
-/** POST /api/v1/form/delete-fields: delete by name, returns the updated PDF blob. */
-export async function deleteFormFields(
-  file: File | Blob,
-  names: string[],
-): Promise<Blob> {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append(
-    "names",
-    new Blob([JSON.stringify(names)], { type: "application/json" }),
-  );
-
-  const response = await apiClient.post(
-    "/api/v1/form/delete-fields",
-    formData,
-    { responseType: "blob" },
-  );
-  return response.data;
 }

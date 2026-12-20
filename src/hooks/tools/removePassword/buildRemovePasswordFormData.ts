@@ -1,7 +1,4 @@
-import {
-  RemovePasswordParameters,
-  defaultParameters,
-} from "@editor/hooks/tools/removePassword/useRemovePasswordParameters";
+import { RemovePasswordParameters } from "@editor/hooks/tools/removePassword/useRemovePasswordParameters";
 import {
   objectToFormData,
   type ToolApiParams,
@@ -20,17 +17,6 @@ export const removePasswordToApiParams = (
   password: parameters.password,
   ...(parameters.ownerPassword
     ? { ownerPassword: parameters.ownerPassword }
-    : {}),
-});
-
-// Reconstruct the tool's UI parameters from a remove-password request body, so a
-// stored or AI-authored step can be re-rendered in the settings UI.
-export const removePasswordFromApiParams = (
-  apiParams: RemovePasswordApiParams,
-): Partial<RemovePasswordParameters> => ({
-  password: apiParams.password ?? defaultParameters.password,
-  ...(apiParams.ownerPassword !== undefined
-    ? { ownerPassword: apiParams.ownerPassword }
     : {}),
 });
 

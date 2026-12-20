@@ -11,11 +11,6 @@ import DropdownListWithFooter, {
   DropdownItem,
 } from "@editor/components/shared/DropdownListWithFooter";
 
-export interface LanguageOption {
-  value: string;
-  label: string;
-}
-
 export interface LanguagePickerProps {
   value: string[];
   onChange: (value: string[]) => void;

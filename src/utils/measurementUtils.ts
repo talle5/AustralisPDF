@@ -5,7 +5,6 @@ import type {
   Measurement,
   MeasureScale,
   PagePoint,
-  CalibrationMetadata,
 } from "@editor/utils/measurementTypes";
 
 // 1 PDF point in meters (1/72 inch)
@@ -390,20 +389,5 @@ export function calculateCalibratedScale(
     factor,
     ratio,
     unit,
-  };
-}
-
-export function createCalibrationMetadata(
-  pdfDistancePts: number,
-  realDistance: number,
-  scale: MeasureScale,
-  unitUsed: string,
-): CalibrationMetadata {
-  return {
-    pdfDistancePts,
-    realDistance,
-    scale,
-    timestamp: new Date().toISOString(),
-    unitUsed,
   };
 }

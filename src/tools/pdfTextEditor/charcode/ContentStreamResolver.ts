@@ -138,8 +138,3 @@ export function resetContentStreamCache(): void {
   perPageCache.clear();
 }
 clearOnDocumentClose(resetContentStreamCache);
-
-/** Test-only alias for {@link resetContentStreamCache}. */
-export function _clearContentStreamCacheForTests(): void {
-  resetContentStreamCache();
-}

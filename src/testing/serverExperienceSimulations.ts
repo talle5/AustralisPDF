@@ -1,40 +1,12 @@
 import type { AppConfig } from "@editor/contexts/AppConfigContext";
 
-interface LicenseInfo {
-  licenseType: string;
-  enabled: boolean;
-  maxUsers: number;
-  hasKey: boolean;
-}
-
-interface WauResponse {
-  trackingSince: string;
-  daysOnline: number;
-  totalUniqueBrowsers: number;
-  weeklyActiveUsers: number;
-}
-
-interface AdminUsageResponse {
-  totalUsers?: number;
-}
-
 interface SimulationScenario {
   label: string;
   appConfig: AppConfig;
-  wau?: WauResponse;
-  adminUsage?: AdminUsageResponse;
-  licenseInfo: LicenseInfo;
 }
 
 const DEV_TESTING_MODE = false;
 const SIMULATION_INDEX = 0;
-
-const FREE_LICENSE_INFO: LicenseInfo = {
-  licenseType: "NORMAL",
-  enabled: false,
-  maxUsers: 5,
-  hasKey: false,
-};
 
 const BASE_NO_LOGIN_CONFIG: AppConfig = {
   enableAnalytics: true,
@@ -66,52 +38,24 @@ const SIMULATION_SCENARIOS: SimulationScenario[] = [
     appConfig: {
       ...BASE_NO_LOGIN_CONFIG,
     },
-    wau: {
-      trackingSince: "2025-11-18T23:20:12.520884200Z",
-      daysOnline: 0,
-      totalUniqueBrowsers: 3,
-      weeklyActiveUsers: 3,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
   {
     label: "no-login-admin-under-limit (no-license)",
     appConfig: {
       ...BASE_NO_LOGIN_CONFIG,
     },
-    wau: {
-      trackingSince: "2025-10-01T00:00:00Z",
-      daysOnline: 14,
-      totalUniqueBrowsers: 4,
-      weeklyActiveUsers: 4,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
   {
     label: "no-login-user-over-limit (no-license)",
     appConfig: {
       ...BASE_NO_LOGIN_CONFIG,
     },
-    wau: {
-      trackingSince: "2025-09-01T00:00:00Z",
-      daysOnline: 30,
-      totalUniqueBrowsers: 12,
-      weeklyActiveUsers: 9,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
   {
     label: "no-login-admin-over-limit (no-license)",
     appConfig: {
       ...BASE_NO_LOGIN_CONFIG,
     },
-    wau: {
-      trackingSince: "2025-08-15T00:00:00Z",
-      daysOnline: 45,
-      totalUniqueBrowsers: 18,
-      weeklyActiveUsers: 12,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
   {
     label: "login-user-under-limit (no-license)",
@@ -119,10 +63,6 @@ const SIMULATION_SCENARIOS: SimulationScenario[] = [
       ...BASE_LOGIN_CONFIG,
       isAdmin: false,
     },
-    adminUsage: {
-      totalUsers: 3,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
   {
     label: "login-admin-under-limit (no-license)",
@@ -130,10 +70,6 @@ const SIMULATION_SCENARIOS: SimulationScenario[] = [
       ...BASE_LOGIN_CONFIG,
       isAdmin: true,
     },
-    adminUsage: {
-      totalUsers: 4,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
   {
     label: "login-user-over-limit (no-license)",
@@ -141,10 +77,6 @@ const SIMULATION_SCENARIOS: SimulationScenario[] = [
       ...BASE_LOGIN_CONFIG,
       isAdmin: false,
     },
-    adminUsage: {
-      totalUsers: 12,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
   {
     label: "login-admin-over-limit (no-license)",
@@ -152,10 +84,6 @@ const SIMULATION_SCENARIOS: SimulationScenario[] = [
       ...BASE_LOGIN_CONFIG,
       isAdmin: true,
     },
-    adminUsage: {
-      totalUsers: 57,
-    },
-    licenseInfo: { ...FREE_LICENSE_INFO },
   },
 ];
 
@@ -179,17 +107,3 @@ function getActiveScenario(): SimulationScenario | null {
 export function getSimulatedAppConfig(): AppConfig | null {
   return getActiveScenario()?.appConfig ?? null;
 }
-
-export function getSimulatedWauResponse(): WauResponse | null {
-  return getActiveScenario()?.wau ?? null;
-}
-
-export function getSimulatedAdminUsage(): AdminUsageResponse | null {
-  return getActiveScenario()?.adminUsage ?? null;
-}
-
-export function getSimulatedLicenseInfo(): LicenseInfo | null {
-  return getActiveScenario()?.licenseInfo ?? null;
-}
-
-export const DEV_TESTING_ENABLED = DEV_TESTING_MODE;

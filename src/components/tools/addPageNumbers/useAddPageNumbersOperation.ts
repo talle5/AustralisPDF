@@ -4,7 +4,6 @@ import {
   defineCustomTool,
 } from "@editor/hooks/tools/shared/useToolOperation";
 import {
-  objectToFormData,
   type ToolApiParams,
   type ToolEndpoint,
 } from "@editor/hooks/tools/shared/toolApiMapping";
@@ -61,12 +60,6 @@ export const addPageNumbersFromApiParams = (
   customText: apiParams.customText,
   zeroPad: apiParams.zeroPad,
 });
-
-export const buildAddPageNumbersFormData = (
-  parameters: AddPageNumbersParameters,
-  file: File,
-): FormData =>
-  objectToFormData(addPageNumbersToApiParams(parameters), { fileInput: file });
 
 const customProcessor = createCustomProcessor<AddPageNumbersParameters>(
   "addPageNumbers",

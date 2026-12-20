@@ -3,10 +3,6 @@ import { Stack, Text, Checkbox } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { OCRParameters } from "@editor/hooks/tools/ocr/useOCRParameters";
 
-export interface AdvancedOCRParameters {
-  advancedOptions: string[];
-}
-
 interface AdvancedOption {
   value: string;
   label: string;

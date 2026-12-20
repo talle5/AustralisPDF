@@ -245,18 +245,3 @@ export function registerBridge<K extends BridgeKey>(
 ): void {
   registry[type] = ref as ViewerBridgeRegistry[K];
 }
-
-export function getBridgeState<K extends BridgeKey>(
-  registry: ViewerBridgeRegistry,
-  type: K,
-  fallback: BridgeStateMap[K],
-): BridgeStateMap[K] {
-  return registry[type]?.state ?? fallback;
-}
-
-export function getBridgeApi<K extends BridgeKey>(
-  registry: ViewerBridgeRegistry,
-  type: K,
-): BridgeApiMap[K] | null {
-  return registry[type]?.api ?? null;
-}

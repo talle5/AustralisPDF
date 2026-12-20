@@ -11,12 +11,6 @@ import {
 
 export type { ProcessingProgress, ResponseHandler };
 
-/**
- * A tool operation's backend endpoint, checked against the generated ToolEndpoint
- * set, or `null` when the operation has no backend endpoint.
- */
-export type ToolOperationEndpoint = ToolEndpoint | null;
-
 export enum ToolType {
   singleFile,
   multiFile,

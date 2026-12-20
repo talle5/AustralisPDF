@@ -252,5 +252,3 @@ export const useSavedSignatures = () => {
     isAdmin,
   };
 };
-
-export type UseSavedSignaturesReturn = ReturnType<typeof useSavedSignatures>;

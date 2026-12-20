@@ -25,15 +25,6 @@ const loadMarkdownRendererImpl = () =>
     },
   );
 
-/**
- * Starts loading the renderer, so markdown rendered later appears without the
- * raw-text stand-in.
- * */
-export function preloadMarkdownRenderer(): void {
-  if (loadedMarkdownRendererImpl) return;
-  loadMarkdownRendererImpl().catch(() => undefined);
-}
-
 function rawMarkdown(content: string): React.ReactNode {
   return <div style={{ whiteSpace: "pre-wrap" }}>{content}</div>;
 }

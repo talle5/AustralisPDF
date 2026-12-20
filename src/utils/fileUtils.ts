@@ -39,14 +39,6 @@ export function getFileDate(file: File | { lastModified: number }): string {
 }
 
 /**
- * Get file size as string (legacy method for backward compatibility)
- */
-export function getFileSize(file: File | { size: number }): string {
-  if (!file.size) return "Unknown";
-  return formatFileSize(file.size);
-}
-
-/**
  * Detects and normalizes file extension from filename
  * @param filename - The filename to extract extension from
  * @returns Normalized file extension in lowercase, empty string if no extension

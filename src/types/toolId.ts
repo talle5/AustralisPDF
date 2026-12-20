@@ -100,8 +100,6 @@ export const isValidToolId = (value: string): value is ToolId =>
   TOOL_IDS.includes(value as ToolId);
 
 export type RegularToolId = (typeof REGULAR_TOOL_IDS)[number];
-export const isRegularToolId = (toolId: ToolId): toolId is RegularToolId =>
-  REGULAR_TOOL_IDS.includes(toolId as RegularToolId);
 
 export type SuperToolId = (typeof SUPER_TOOL_IDS)[number];
 export const isSuperToolId = (toolId: ToolId): toolId is SuperToolId =>

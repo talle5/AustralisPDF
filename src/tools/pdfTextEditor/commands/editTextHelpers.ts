@@ -108,11 +108,6 @@ export function resetPerCharBranchPtrs(): void {
 }
 clearOnDocumentClose(resetPerCharBranchPtrs);
 
-/** Test-only: clear the verified-ptr set between cases. */
-export function _clearVerifiedPerCharPtrsForTests(): void {
-  resetPerCharBranchPtrs();
-}
-
 // Characters that an edit could NOT represent and silently dropped: the source
 // font couldn't render them.
 const droppedBase14Chars = new Set<string>();
@@ -708,11 +703,6 @@ export function resetOnPageAdvCache(): void {
   onPageAdvCache.clear();
 }
 clearOnDocumentClose(resetOnPageAdvCache);
-
-/** Test-only alias for {@link resetOnPageAdvCache}. */
-export function _clearOnPageAdvCacheForTests(): void {
-  resetOnPageAdvCache();
-}
 
 // Split a line into one chunk per word with the trailing whitespace stored as
 // an explicit `gapAfterPt`.

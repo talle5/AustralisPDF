@@ -30,16 +30,3 @@ export function addEventListenerWithCleanup(
   target.addEventListener(event, handler, options);
   return () => target.removeEventListener(event, handler, options);
 }
-
-/**
- * Checks if a click event occurred outside of a specified element
- * @param event - The click event
- * @param element - The element to check against
- * @returns True if the click was outside the element
- */
-export function isClickOutside(
-  event: MouseEvent,
-  element: HTMLElement | null,
-): boolean {
-  return element ? !element.contains(event.target as Node) : true;
-}

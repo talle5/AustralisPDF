@@ -146,35 +146,3 @@ export const PATH_PAINTING = new Set([
   "b*",
   "n",
 ]);
-
-/** Path construction operators. */
-export const PATH_CONSTRUCTION = new Set(["m", "l", "c", "v", "y", "h", "re"]);
-
-/** Operators that only mutate graphics state. */
-export const STATE_ONLY = new Set([
-  "q",
-  "Q",
-  "cm",
-  "gs",
-  "w",
-  "J",
-  "j",
-  "M",
-  "d",
-  "ri",
-  "i",
-  "cs",
-  "CS",
-  "sc",
-  "scn",
-  "SC",
-  "SCN",
-  "g",
-  "G",
-  "rg",
-  "RG",
-  "k",
-  "K",
-  "W",
-  "W*",
-]);

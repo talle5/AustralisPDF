@@ -12,8 +12,6 @@ export const defaultParameters: CreatePortfolioParameters = {
   coverTitle: "",
 };
 
-export const DEFAULT_CREATE_PORTFOLIO_PARAMETERS = defaultParameters;
-
 export type CreatePortfolioParametersHook =
   BaseParametersHook<CreatePortfolioParameters>;
 

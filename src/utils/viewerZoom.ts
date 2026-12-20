@@ -3,13 +3,6 @@ import { useEffect, useRef } from "react";
 export const DEFAULT_VISIBILITY_THRESHOLD = 70; // Require at least 70% of the page height to be visible
 export const DEFAULT_FALLBACK_ZOOM = 1.44; // 144% fallback when no reliable metadata is present
 
-export interface ZoomViewport {
-  clientWidth?: number;
-  clientHeight?: number;
-  width?: number;
-  height?: number;
-}
-
 export type AutoZoomDecision =
   | { type: "fallback"; zoom: number }
   | { type: "fitWidth" }
@@ -71,51 +64,6 @@ export interface MeasurePageRectOptions {
   selector?: string;
   maxAttempts?: number;
   shouldCancel?: () => boolean;
-}
-
-export async function measureRenderedPageRect({
-  selector = '[data-page-index="0"]',
-  maxAttempts = 12,
-  shouldCancel,
-}: MeasurePageRectOptions = {}): Promise<DOMRect | null> {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return null;
-  }
-
-  let rafId: number | null = null;
-
-  const waitForNextFrame = () =>
-    new Promise<void>((resolve) => {
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        resolve();
-      });
-    });
-
-  try {
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      if (shouldCancel?.()) {
-        return null;
-      }
-
-      const element = document.querySelector(selector) as HTMLElement | null;
-
-      if (element) {
-        const rect = element.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          return rect;
-        }
-      }
-
-      await waitForNextFrame();
-    }
-  } finally {
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId);
-    }
-  }
-
-  return null;
 }
 
 export interface FitWidthResizeOptions {

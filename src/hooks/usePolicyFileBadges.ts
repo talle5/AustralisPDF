@@ -18,12 +18,3 @@ export function usePolicyFileBadges(
 ): Map<string, FileItemPolicyRef[]> {
   return new Map();
 }
-
-/**
- * The policy currently working on each file, keyed by fileId — drives the
- * file-row processing spinner. Empty in core; the proprietary build shadows this
- * with an implementation backed by the policy run store.
- */
-export function usePolicyFileProcessing(): Map<string, FileItemPolicyRef> {
-  return new Map();
-}

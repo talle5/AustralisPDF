@@ -8,13 +8,6 @@
  */
 
 const pending = new Set<string>();
-const listeners = new Set<() => void>();
-let version = 0;
-
-function publish(): void {
-  version += 1;
-  for (const listener of listeners) listener();
-}
 
 /**
  * Called before a file's hydration is scheduled, so no reader can observe it unchecked. Readers
@@ -26,21 +19,9 @@ export function beginDamageCheck(fileId: string): void {
 
 /** Every begun check must settle, including hydrations that end without metadata. */
 export function settleDamageCheck(fileId: string): void {
-  if (pending.delete(fileId)) publish();
+  pending.delete(fileId);
 }
 
 export function isDamageCheckPending(fileId: string): boolean {
   return pending.has(fileId);
-}
-
-/** Changes whenever the pending set does, so a subscriber can re-run work it skipped. */
-export function damageChecksVersion(): number {
-  return version;
-}
-
-export function subscribeToDamageChecks(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
 }
