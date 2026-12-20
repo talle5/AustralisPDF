@@ -11,7 +11,6 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from "@editor/auth/UseSession";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
 import { useNavigationActions } from "@editor/contexts/NavigationContext";
 import { ViewerContext } from "@editor/contexts/ViewerContext";
@@ -96,25 +95,22 @@ export function isProcessorGateOpen(gates: SuperSearchGates | null): boolean {
   );
 }
 
-/** The editor's visibility gates, from app config + the session's flags. */
+/** The editor's visibility gates, from app config. */
 export function useSuperSearchGates(): SuperSearchGates | null {
-  const authState = useAuth();
   const { config } = useAppConfig();
-  // Through the seam, not authState: on SaaS the editor's Supabase session
-  // carries no permission flags, so reading it here hid every processor lane.
   const portalAccessible = usePortalAccess();
   return useMemo(
     () =>
       config
         ? {
-            isAdmin: authState.isAdmin ?? config.isAdmin ?? false,
+            isAdmin: config.isAdmin ?? false,
             loginEnabled: config.enableLogin ?? false,
             portalAccessible,
-            isAnonymous: authState.isAnonymous,
+            isAnonymous: true,
             showSettingsWhenNoLogin: config.showSettingsWhenNoLogin ?? true,
           }
         : null,
-    [authState.isAdmin, authState.isAnonymous, portalAccessible, config],
+    [portalAccessible, config],
   );
 }
 

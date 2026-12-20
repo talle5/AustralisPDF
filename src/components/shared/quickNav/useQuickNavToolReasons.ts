@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useMultipleEndpointsEnabled } from "@editor/hooks/useEndpointConfig";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import { useGroupSigningEnabled } from "@editor/hooks/useGroupSigningEnabled";
-import { useAuth } from "@editor/auth/UseSession";
 import { getDisabledLabel } from "@editor/components/tools/fullscreen/shared";
 import type {
   QuickNavToolReasons,
@@ -24,8 +23,7 @@ const ENDPOINT_ENTRIES = Object.keys(
 
 /** Shared signing is a feature toggle rather than an endpoint, so it has its own cause. */
 type EndpointCause = "missingDependency" | "disabledByAdmin";
-// Guest-only; left out of CAUSES so it is never read back for whoever signs in next.
-type Cause = EndpointCause | "groupSigningOff" | "signInRequired";
+type Cause = EndpointCause | "groupSigningOff";
 type Causes = Partial<Record<QuickNavEntryId, Cause>>;
 const CAUSES: Cause[] = [
   "missingDependency",
@@ -92,14 +90,13 @@ export function useQuickNavToolReasons(): QuickNavToolReasons | null {
 
   const { loading: configLoading } = useAppConfig();
   const groupSigningEnabled = useGroupSigningEnabled();
-  const { isAnonymous } = useAuth();
 
   const live = useMemo(() => {
     // A half answer would dim entries it can't see yet.
     if (loading || configLoading) return null;
     const causes = causesFor(endpointStatus, endpointDetails);
     if (!groupSigningEnabled) {
-      causes.sharedSign = isAnonymous ? "signInRequired" : "groupSigningOff";
+      causes.sharedSign = "groupSigningOff";
     }
     return causes;
   }, [
@@ -108,7 +105,6 @@ export function useQuickNavToolReasons(): QuickNavToolReasons | null {
     endpointStatus,
     endpointDetails,
     groupSigningEnabled,
-    isAnonymous,
   ]);
 
   // Keyed on contents: the object is rebuilt every render.
@@ -124,13 +120,6 @@ export function useQuickNavToolReasons(): QuickNavToolReasons | null {
     const reasons: QuickNavToolReasons = {};
     for (const entry of Object.keys(causes) as QuickNavEntryId[]) {
       const cause = causes[entry];
-      if (cause === "signInRequired") {
-        reasons[entry] = t(
-          "sharedSign.signInRequiredBody",
-          "Sign in to request signatures and see requests sent to you.",
-        ).replace(/\.\s*$/, "");
-        continue;
-      }
       if (cause === "groupSigningOff") {
         // The tool's own wording, minus the full stop.
         reasons[entry] = t(

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "@editor/auth/UseSession";
 import { fetchSigningSessions } from "@editor/api/signing";
 import { qk } from "@editor/query/keys";
 import { alert } from "@editor/components/toast";
@@ -37,13 +36,12 @@ export const useSigningSessions = (
 ): UseSigningSessionsResult => {
   const { enabled = true, autoRefreshInterval = 0 } = options;
   const { t } = useTranslation();
-  const { user, loading: authLoading } = useAuth();
 
   const { data, isLoading, isFetching, isLoadingError, error, refetch } =
     useQuery({
-      queryKey: qk.signingSessions(user?.id ?? null),
+      queryKey: qk.signingSessions(null),
       queryFn: fetchSigningSessions,
-      enabled: enabled && !authLoading,
+      enabled,
       staleTime: 0,
       refetchInterval: autoRefreshInterval > 0 ? autoRefreshInterval : false,
       refetchIntervalInBackground: false,

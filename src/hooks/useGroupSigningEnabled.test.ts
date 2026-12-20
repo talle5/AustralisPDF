@@ -1,28 +1,19 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { useGroupSigningState } from "@editor/hooks/useGroupSigningEnabled";
+import {
+  useGroupSigningEnabled,
+  useGroupSigningState,
+} from "@editor/hooks/useGroupSigningEnabled";
 
-vi.mock("@editor/contexts/AppConfigContext", () => ({
-  useAppConfig: () => ({
-    config: { storageGroupSigningEnabled: true },
-    loading: false,
-  }),
-}));
-const authState = vi.hoisted(() => ({ isAnonymous: false }));
-vi.mock("@editor/auth/UseSession", () => ({ useAuth: () => authState }));
+describe("useGroupSigningEnabled", () => {
+  it("always returns false in client-only mode", () => {
+    const { result } = renderHook(() => useGroupSigningEnabled());
+    expect(result.current).toBe(false);
+  });
+});
 
 describe("useGroupSigningState", () => {
-  beforeEach(() => {
-    authState.isAnonymous = false;
-  });
-
-  it("follows the server config for an account", () => {
-    const { result } = renderHook(() => useGroupSigningState());
-    expect(result.current).toEqual({ enabled: true, settled: true });
-  });
-
-  it("is off for a guest", () => {
-    authState.isAnonymous = true;
+  it("is always settled as disabled in client-only mode", () => {
     const { result } = renderHook(() => useGroupSigningState());
     expect(result.current).toEqual({ enabled: false, settled: true });
   });

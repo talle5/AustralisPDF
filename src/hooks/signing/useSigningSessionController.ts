@@ -19,7 +19,6 @@ import { useSigningOverlay } from "@editor/contexts/SigningOverlayContext";
 import { useViewScopedFiles } from "@editor/hooks/tools/shared/useViewScopedFiles";
 import { useSigningSessions } from "@editor/hooks/signing/useSigningSessions";
 import { markSigningItemSeen } from "@editor/services/signingSeenStore";
-import { useAuth } from "@editor/auth/UseSession";
 import type { SignatureSettings } from "@editor/components/tools/certSign/SignatureSettingsInput";
 
 /** The session workflow currently shown in the workspace. */
@@ -128,8 +127,7 @@ export function useSigningSessionController(
   onOpenFiles?: () => void,
 ) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const accountId = user?.id ?? null;
+  const accountId: string | null = null;
   const { signRequests, mySessions, loading, refetch } = useSigningSessions({
     enabled,
     autoRefreshInterval: enabled ? 15000 : 0,
@@ -634,6 +632,7 @@ export function useSigningSessionController(
     (request) => request.sessionId === detailData?.session.sessionId,
   );
   const canSignOwnSession =
+    accountId !== null &&
     !detailData?.session.finalized &&
     detailData?.session.participants.some(
       (participant) =>

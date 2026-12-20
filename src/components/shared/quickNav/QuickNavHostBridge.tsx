@@ -6,9 +6,6 @@ import {
 import { useNotificationActions } from "@editor/components/notifications/notificationActions";
 import { useNotificationPasswordPrompt } from "@editor/components/notifications/useNotificationPasswordPrompt";
 import { useQuickNavToolReasons } from "@editor/components/shared/quickNav/useQuickNavToolReasons";
-import { useSyncQuickNavAccount } from "@editor/components/shared/quickNav/useSyncQuickNavAccount";
-import { useAccountMenuShortcuts } from "@editor/components/shared/quickNav/useAccountMenuShortcuts";
-import { useAccountMenuState } from "@editor/components/shared/quickNav/useAccountMenuState";
 import { useBrandFlourish } from "@editor/components/easterEgg/useBrandFlourish";
 import { useNotificationsAvailable } from "@editor/components/notifications/useNotificationsAvailable";
 import {
@@ -49,9 +46,6 @@ export function QuickNavHostBridge({
   toolReasons,
   onOpenFromComputer,
 }: QuickNavHostBridgeProps) {
-  useSyncQuickNavAccount();
-  const accountShortcuts = useAccountMenuShortcuts();
-  const accountMenuState = useAccountMenuState();
   const notificationsAvailable = useNotificationsAvailable();
   // Built even when closed: it carries a one-shot document pickup that would sit unclaimed.
   const notificationActions = useNotificationActions();
@@ -88,12 +82,6 @@ export function QuickNavHostBridge({
       openFromComputer: onOpenFromComputer,
       toggleNotifications: () => setNotificationsOpen((open) => !open),
       onBrandFlourish: brandFlourish.trigger,
-      accountMenu: {
-        shortcuts: accountShortcuts,
-        header: accountMenuState.header,
-        actions: accountMenuState.actions,
-        signOut: undefined,
-      },
     },
   );
 

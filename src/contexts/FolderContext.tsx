@@ -49,7 +49,6 @@ import { directoryKey } from "@editor/services/localFolderStorage";
 import { makeDiskDirectory } from "@editor/services/localFolderContents";
 import { useIndexedDB } from "@editor/contexts/IndexedDBContext";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useAuth } from "@editor/auth/UseSession";
 import { useLocation } from "react-router-dom";
 import { isAuthRoute } from "@editor/constants/routes";
 import { getFolderChain } from "@editor/utils/folderPath";
@@ -466,14 +465,6 @@ export function FolderProvider({ children }: FolderProviderProps) {
   // /login has no session yet, so the pull would be a guaranteed 401.
   const location = useLocation();
   const onAuthRoute = isAuthRoute(location.pathname);
-  // Guests (anonymous sessions) have no server-side storage, so a pull is a
-  // guaranteed 401 - skip it once we know the session is anonymous. This is
-  // what keeps the "must sign in" affordance toast-free: with no folder request
-  // fired, there's no error to surface. We gate on `isAnonymous` (which is
-  // false for a real signed-in user) rather than the auth `loading` flag, which
-  // can stay true for an authenticated session and would otherwise block the
-  // pull for legitimate users.
-  const { user, isAnonymous } = useAuth();
   useEffect(() => {
     // Only pull once we have a confirmed, non-anonymous user. Skipping while
     // `user` is still null avoids a stray 401 in the brief window before an
@@ -481,9 +472,9 @@ export function FolderProvider({ children }: FolderProviderProps) {
     // keeps us out). `isAnonymous` alone isn't enough because it defaults false
     // before the session loads; the auth `loading` flag is unreliable (it can
     // stay true for a valid signed-in session), so we key off the user object.
-    if (!storageBackedByServer || onAuthRoute || !user || isAnonymous) return;
+    if (!storageBackedByServer || onAuthRoute) return;
     void pullFromServer();
-  }, [pullFromServer, storageBackedByServer, onAuthRoute, user, isAnonymous]);
+  }, [pullFromServer, storageBackedByServer, onAuthRoute]);
 
   const foldersById = useMemo(() => {
     const map = new Map<FolderId, FolderRecord>();

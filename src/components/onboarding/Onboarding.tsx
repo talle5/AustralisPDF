@@ -248,8 +248,7 @@ export default function Onboarding() {
     return modalSlides.findIndex((step) => step.id === currentStep.id);
   }, [activeFlow, currentStep]);
 
-  const onboardingLicenseRequested =
-    isActive && currentStep?.id === "server-license";
+  const onboardingLicenseRequested = false;
   const handledLicenseRequest = useRef(false);
   useEffect(() => {
     const requested = showLicenseSlide || onboardingLicenseRequested;

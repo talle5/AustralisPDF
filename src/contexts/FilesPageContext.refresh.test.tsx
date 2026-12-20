@@ -54,9 +54,6 @@ vi.mock("@editor/hooks/useDiskLinkReconcile", () => ({
 vi.mock("@editor/contexts/AppConfigContext", () => ({
   useAppConfig: () => ({ config: { storageEnabled: false } }),
 }));
-vi.mock("@editor/auth/UseSession", () => ({
-  useAuth: () => ({ isAnonymous: true }),
-}));
 
 const stub = (id: string): StirlingFileStub => ({
   id: id as FileId,

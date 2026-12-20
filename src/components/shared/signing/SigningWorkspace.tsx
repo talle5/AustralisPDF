@@ -7,7 +7,6 @@ import { Button } from "@editor/ui/Button";
 import { Icon } from "@editor/ui/Icon";
 import { SigningSessionsTable } from "@editor/components/shared/signing/SigningSessionsTable";
 import { useGroupSigningEnabled } from "@editor/hooks/useGroupSigningEnabled";
-import { useAuth } from "@editor/auth/UseSession";
 import { useSigningSessionController } from "@editor/hooks/signing/useSigningSessionController";
 import { useAllFiles } from "@editor/contexts/FileContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
@@ -32,23 +31,9 @@ import { privateContentClassName } from "@editor/components/shared/privateConten
 
 const Viewer = lazy(() => import("@editor/components/viewer/Viewer"));
 
-/** Guests are told to sign in rather than that the server has signing off. */
+/** Explains that collaborative signing is unavailable in this environment. */
 function SigningUnavailableNotice() {
   const { t } = useTranslation();
-  const { isAnonymous } = useAuth();
-  if (isAnonymous) {
-    return (
-      <Alert
-        color="yellow"
-        title={t("sharedSign.signInRequiredTitle", "Sign in required")}
-      >
-        {t(
-          "sharedSign.signInRequiredBody",
-          "Sign in to request signatures and see requests sent to you.",
-        )}
-      </Alert>
-    );
-  }
   return (
     <Alert>
       {t(

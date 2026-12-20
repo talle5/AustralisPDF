@@ -100,15 +100,6 @@ vi.mock("@editor/contexts/AppConfigContext", () => ({
 vi.mock("@editor/hooks/useSharingEnabled", () => ({
   useSharingEnabled: () => ({ sharingEnabled: false }),
 }));
-vi.mock("@editor/hooks/useGoogleDrivePicker", () => ({
-  useGoogleDrivePicker: () => ({
-    isEnabled: true,
-    isLoading: false,
-    error: state.driveError,
-    clearError: state.clearDriveError,
-    openPicker: async () => [],
-  }),
-}));
 vi.mock("@editor/hooks/useIsMobile", () => ({
   useIsMobile: () => false,
   useIsTouch: () => false,

@@ -21,25 +21,28 @@ vi.mock("@editor/hooks/useDiskLinkReconcile", () => ({
     onOpenFilesDetached: vi.fn(),
   }),
 }));
+const appConfigState = vi.hoisted(() => ({
+  storageEnabled: true,
+  storageShareLinksEnabled: true,
+}));
 vi.mock("@editor/contexts/AppConfigContext", () => ({
   useAppConfig: () => ({
-    config: { storageEnabled: true, storageShareLinksEnabled: true },
+    config: appConfigState,
   }),
 }));
-const authState = vi.hoisted(() => ({ isAnonymous: false }));
-vi.mock("@editor/auth/UseSession", () => ({ useAuth: () => authState }));
 
 const mockGet = vi.mocked(apiClient.get);
 
 describe("useFileManager server files", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    authState.isAnonymous = false;
+    appConfigState.storageEnabled = true;
+    appConfigState.storageShareLinksEnabled = true;
     mockGet.mockResolvedValue({ data: [] });
   });
 
-  it("does not ask the server for a guest's stored files", async () => {
-    authState.isAnonymous = true;
+  it("does not ask the server when storage is disabled", async () => {
+    appConfigState.storageEnabled = false;
     const { result } = renderHook(() => useFileManager());
 
     await act(async () => {
@@ -49,7 +52,7 @@ describe("useFileManager server files", () => {
     expect(mockGet).not.toHaveBeenCalled();
   });
 
-  it("loads stored files and accessed share links for an account", async () => {
+  it("loads stored files and accessed share links when storage is enabled", async () => {
     const { result } = renderHook(() => useFileManager());
 
     await act(async () => {

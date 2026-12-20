@@ -152,7 +152,6 @@ import SignatureFieldOverlay from "@editor/components/viewer/SignatureFieldOverl
 import { CommentsSidebar } from "@editor/components/viewer/CommentsSidebar";
 import { CommentAuthorProvider } from "@editor/contexts/CommentAuthorContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
-import { accountService } from "@editor/services/accountService";
 
 interface LocalEmbedPDFProps {
   file?: File | Blob;
@@ -1005,7 +1004,7 @@ export function LocalEmbedPDF({
   const [, setAnnotations] = useState<
     Array<{ id: string; pageIndex: number; rect: Rect }>
   >([]);
-  const [commentAuthorName, setCommentAuthorName] = useState<string>("Guest");
+  const [commentAuthorName] = useState<string>("Guest");
 
   const {
     previews: localSignaturePreviews,
@@ -1079,18 +1078,6 @@ export function LocalEmbedPDF({
       signaturePreviewsReadOnly,
     ],
   );
-
-  useEffect(() => {
-    if (!config?.enableLogin) return;
-    accountService
-      .getAccountData()
-      .then((data) => {
-        if (data?.username) setCommentAuthorName(data.username);
-      })
-      .catch(() => {
-        /* not logged in or security disabled */
-      });
-  }, [config?.enableLogin]);
 
   // Stable key — avoids recreating the blob URL (and crashing ViewportPlugin) when
   // FileContext produces new File object references for the same file content.

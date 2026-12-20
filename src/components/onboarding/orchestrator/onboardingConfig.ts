@@ -1,15 +1,9 @@
 export type OnboardingStepId =
-  | "first-login"
   | "welcome"
   | "processor-intro"
   | "desktop-install"
-  | "security-check"
-  | "admin-overview"
   | "tool-layout"
-  | "tour-overview"
-  | "server-license"
-  | "analytics-choice"
-  | "mfa-setup";
+  | "tour-overview";
 
 export type OnboardingStepType = "modal-slide" | "tool-prompt";
 
@@ -44,16 +38,10 @@ export interface OnboardingStep {
   type: OnboardingStepType;
   condition: (ctx: OnboardingConditionContext) => boolean;
   slideId?:
-    | "first-login"
     | "welcome"
     | "processor-intro"
     | "desktop-install"
-    | "security-check"
-    | "admin-overview"
-    | "server-license"
-    | "tour-overview"
-    | "analytics-choice"
-    | "mfa-setup";
+    | "tour-overview";
   allowDismiss?: boolean;
 }
 
@@ -93,12 +81,6 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     condition: (ctx) => ctx.effectiveIsAdmin,
   },
   {
-    id: "admin-overview",
-    type: "modal-slide",
-    slideId: "admin-overview",
-    condition: (ctx) => ctx.effectiveIsAdmin,
-  },
-  {
     id: "desktop-install",
     type: "modal-slide",
     slideId: "desktop-install",
@@ -110,13 +92,6 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     slideId: "tour-overview",
     condition: (ctx) =>
       !ctx.effectiveIsAdmin && ctx.tourType !== "admin" && !ctx.isDesktopApp,
-  },
-  {
-    id: "server-license",
-    type: "modal-slide",
-    slideId: "server-license",
-    condition: (ctx) =>
-      ctx.effectiveIsAdmin && ctx.licenseNotice.requiresLicense,
   },
 ];
 

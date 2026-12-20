@@ -8,8 +8,6 @@ const mocks = vi.hoisted(() => ({
   setActiveFileId: vi.fn(),
   restoreWorkbench: vi.fn(),
   workbench: "viewer" as string,
-  authUser: null as { id: string } | null,
-  authLoading: false,
   pathname: "/editor",
   activeFileId: null as string | null,
   launchFilesPending: false,
@@ -33,9 +31,6 @@ vi.mock("@editor/contexts/NavigationContext", () => ({
 }));
 vi.mock("react-router-dom", () => ({
   useLocation: () => ({ pathname: mocks.pathname }),
-}));
-vi.mock("@editor/auth/UseSession", () => ({
-  useAuth: () => ({ user: mocks.authUser, loading: mocks.authLoading }),
 }));
 vi.mock("@editor/contexts/ViewerContext", () => ({
   useViewer: () => ({
@@ -130,8 +125,6 @@ beforeEach(() => {
   mocks.getLeafStirlingFileStubs.mockResolvedValue([]);
   mocks.getStirlingFileStub.mockResolvedValue(null);
   mocks.workbench = "viewer";
-  mocks.authUser = null;
-  mocks.authLoading = false;
   mocks.pathname = "/editor";
   mocks.activeFileId = null;
   mocks.launchFilesPending = false;
@@ -423,9 +416,8 @@ describe("whose workbench it is", () => {
       }),
     );
 
-  it("does not open one user's workbench for the next person in the tab", async () => {
+  it("discards a legacy record owned by a specific user account", async () => {
     await record("user-a");
-    mocks.authUser = { id: "user-b" };
     mocks.getLeafStirlingFileStubs.mockResolvedValue([
       stub("root-a", "root-a"),
     ]);
@@ -434,16 +426,11 @@ describe("whose workbench it is", () => {
 
     await act(async () => {});
     expect(actions.addStirlingFileStubs).not.toHaveBeenCalled();
-    // The record is theirs now - the previous person's files are gone from it, so they cannot
-    // resurface later in the session.
-    const taken = JSON.parse(sessionStorage.getItem(SESSION_KEY)!);
-    expect(taken.fileIds).toEqual([]);
-    expect(taken.userId).toBe(await fingerprintOwner("user-b"));
+    expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
   });
 
-  it("reopens it for the user who left it", async () => {
-    await record("user-a");
-    mocks.authUser = { id: "user-a" };
+  it("reopens a local record with no owner", async () => {
+    await record(null);
     mocks.getLeafStirlingFileStubs.mockResolvedValue([
       stub("root-a", "root-a"),
     ]);
@@ -453,75 +440,6 @@ describe("whose workbench it is", () => {
     await waitFor(() =>
       expect(actions.addStirlingFileStubs).toHaveBeenCalled(),
     );
-  });
-
-  it("waits for the session before deciding", async () => {
-    await record("user-a");
-    mocks.authUser = null;
-    mocks.authLoading = true;
-    mocks.getLeafStirlingFileStubs.mockResolvedValue([
-      stub("root-a", "root-a"),
-    ]);
-
-    mount(makeStore());
-
-    await act(async () => {});
-    // Neither restored nor discarded - who is signed in is not known yet.
-    expect(actions.addStirlingFileStubs).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem(SESSION_KEY)).not.toBeNull();
-  });
-});
-
-describe("a lost session that comes back", () => {
-  const rerenderWith = (
-    view: ReturnType<typeof mount>,
-    store: ReturnType<typeof makeStore>,
-  ) =>
-    view.rerender(
-      <FileStoreContext.Provider value={store}>
-        <FileActionsContext.Provider
-          value={{ actions, dispatch: vi.fn() } as never}
-        >
-          <WorkbenchSessionPersistence />
-        </FileActionsContext.Provider>
-      </FileStoreContext.Provider>,
-    );
-
-  it("survives a blip on the identity check", async () => {
-    // A failed /auth/me - flaky wifi, a backend redeploy, a refreshSession() that did not land -
-    // briefly reads as nobody signed in. It must not be mistaken for signing out.
-    sessionStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({
-        v: 2,
-        fileIds: ["root-a"],
-        selectedFileIds: [],
-        userId: await fingerprintOwner("user-a"),
-      }),
-    );
-    mocks.authUser = { id: "user-a" };
-    const store = makeStore([stub("f1", "f1")]);
-    const view = mount(store);
-    await act(async () => {});
-
-    mocks.authUser = null;
-    rerenderWith(view, store);
-    await act(async () => {});
-
-    expect(sessionStorage.getItem(SESSION_KEY)).not.toBeNull();
-
-    // ...and once the identity is back, the workbench is still being recorded.
-    mocks.authUser = { id: "user-a" };
-    rerenderWith(view, store);
-    // Let the fingerprint land: writes hold off while a known identity has none yet.
-    await act(async () => {});
-    store.state.files.ids = ["f2" as never];
-    store.state.files.byId = { f2: stub("f2", "root-b") };
-    act(() => store.notify());
-    view.unmount();
-    expect(JSON.parse(sessionStorage.getItem(SESSION_KEY)!).fileIds).toEqual([
-      "root-b",
-    ]);
   });
 });
 

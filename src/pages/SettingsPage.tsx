@@ -12,7 +12,6 @@ import { LoadingFallback } from "@editor/components/shared/LoadingFallback";
 import { useSectionHeadings } from "@editor/components/settings/useSectionHeadings";
 import { useActiveHeading } from "@editor/components/settings/useActiveHeading";
 import { InfoTooltip } from "@editor/ui/InfoTooltip";
-import LoginRequiredBanner from "@editor/components/shared/config/LoginRequiredBanner";
 import { Badge, Tooltip } from "@mantine/core";
 import { SettingsMobileBackButton } from "@editor/components/shared/config/SettingsMobileBackButton";
 import { SettingsNavChevron } from "@editor/components/shared/config/SettingsNavChevron";
@@ -391,9 +390,6 @@ const SettingsPageInner: React.FC = () => {
                 </div>
               </header>
             )}
-            {/* Once, here: every admin section used to draw this itself, so an
-                admin with login off met the same block on all thirteen. */}
-            <LoginRequiredBanner show={activeItem?.disabled ?? false} />
             {/* Its own boundary: a section that suspends must not take the
                 nav and the header down with it. */}
             <Suspense fallback={<LoadingFallback />}>

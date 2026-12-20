@@ -7,7 +7,6 @@ import { InviteTeammateButton } from "@editor/components/shared/InviteTeammateBu
 import styles from "@editor/components/shared/UserSelector.module.css";
 import { alert } from "@editor/components/toast";
 import { fetchUsers } from "@editor/api/users";
-import { useAuth } from "@editor/auth/UseSession";
 import { qk } from "@editor/query/keys";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
@@ -35,7 +34,6 @@ const UserSelector = ({
   presentation = "dropdown",
 }: UserSelectorProps) => {
   const { t } = useTranslation();
-  const { user, isAnonymous, loading: authLoading } = useAuth();
   const [stringValue, setStringValue] = useState<string[]>([]);
   const [search, setSearch] = useState("");
 
@@ -47,22 +45,19 @@ const UserSelector = ({
   } = useQuery({
     queryKey: qk.users(),
     queryFn: fetchUsers,
-    // isAnonymous is false until authentication resolves.
-    enabled: !authLoading && !isAnonymous,
   });
 
   useEffect(() => {
-    if (authLoading || isAnonymous || !error) return;
+    if (!error) return;
     alert({
       alertType: "error",
       title: t("common.error"),
       body: t("certSign.collab.userSelector.loadError", "Failed to load users"),
     });
-  }, [authLoading, isAnonymous, error, t]);
+  }, [error, t]);
 
   const selectData = useMemo<GroupedData[]>(() => {
     const usersByTeam: Record<string, SelectItem[]> = {};
-    const currentUserId = user?.id ? parseInt(user.id, 10) : null;
 
     (users ?? [])
       .filter((u) => u && u.userId && u.username)
@@ -81,12 +76,7 @@ const UserSelector = ({
             : displayName;
         usersByTeam[teamName].push({
           value: String(u.userId),
-          label:
-            u.userId === currentUserId
-              ? t("certSign.collab.userSelector.you", "{{name}} (You)", {
-                  name: label,
-                })
-              : label,
+          label,
         });
       });
 
@@ -94,7 +84,7 @@ const UserSelector = ({
       group: teamName,
       items: items.sort((a, b) => a.label.localeCompare(b.label)),
     }));
-  }, [users, user, t]);
+  }, [users, t]);
 
   useEffect(() => {
     const safeValue = Array.isArray(value) ? value : [];
@@ -103,21 +93,6 @@ const UserSelector = ({
       .filter(Boolean);
     setStringValue(result);
   }, [value]);
-
-  if (authLoading) {
-    return <Loader size="sm" />;
-  }
-
-  if (isAnonymous) {
-    return (
-      <Text size="sm" c="dimmed">
-        {t(
-          "certSign.collab.userSelector.signInRequired",
-          "Sign in to request signatures from other people.",
-        )}
-      </Text>
-    );
-  }
 
   if (loading) {
     return <Loader size="sm" />;

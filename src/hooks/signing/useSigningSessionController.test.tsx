@@ -5,10 +5,8 @@ import type {
   SignRequestSummary,
   SessionDetail,
   SessionSummary,
-  SigningParticipantPreview,
 } from "@editor/types/signingSession";
 
-import { hasUnseenSigningActivity } from "@editor/services/signingSeenStore";
 import { expectConsole } from "@editor/tests/failOnConsole";
 
 const mocks = vi.hoisted(() => ({
@@ -17,12 +15,8 @@ const mocks = vi.hoisted(() => ({
   setOverlay: vi.fn(),
   refetch: vi.fn(),
   alert: vi.fn(),
-  accountId: "alice" as string | number,
   signRequests: [] as SignRequestSummary[],
   mySessions: [] as SessionSummary[],
-}));
-vi.mock("@editor/auth/UseSession", () => ({
-  useAuth: () => ({ user: { id: mocks.accountId } }),
 }));
 vi.mock("@editor/services/apiClient", () => ({
   default: { get: mocks.get, post: mocks.post },
@@ -62,12 +56,11 @@ const request: SignRequestSummary = {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  mocks.accountId = "alice";
   mocks.signRequests = [];
   mocks.mySessions = [];
 });
 
-it("acknowledges a final document only after the participant can open it", async () => {
+it("opens a final document as non-signable without persisting account-scoped read state", async () => {
   const completed = {
     ...request,
     myStatus: "SIGNED" as const,
@@ -78,207 +71,52 @@ it("acknowledges a final document only after the participant can open it", async
     data: url.endsWith("/document") ? new Blob(["pdf"]) : completed,
   }));
   const { result } = renderHook(() => useSigningSessionController(true));
-  expect(
-    hasUnseenSigningActivity("alice", { ...completed, kind: "request" }),
-  ).toBe(true);
   await act(async () => {
     await result.current.openSignRequest(completed);
   });
   expect(result.current.requestData?.canSign).toBe(false);
-  expect(
-    hasUnseenSigningActivity("alice", { ...completed, kind: "request" }),
-  ).toBe(false);
+  expect(localStorage.length).toBe(0);
 });
 
-it("acknowledges owner activity visible in their signing preview without reading unseen decisions", async () => {
-  const peer = {
-    id: 2,
-    status: "SIGNED" as const,
-    lastUpdated: "2026-10-01T10:00:00",
-  };
-  const ownerSession: SessionSummary = {
+it("does not expose owner self-signing when there is no authenticated account", async () => {
+  const session: SessionDetail = {
     ...request,
-    participantCount: 3,
-    signedCount: 1,
+    ownerEmail: "",
+    message: "",
+    updatedAt: request.createdAt,
     finalized: false,
-    participants: [peer],
-  };
-  mocks.mySessions = [ownerSession];
-  let preview: SigningParticipantPreview[] = [{ ...peer, name: "Bob" }];
-  mocks.get.mockImplementation(async (url: string) => ({
-    data: url.endsWith("/document")
-      ? new Blob(["pdf"])
-      : { ...request, canSign: true, participants: preview },
-  }));
-  const { result, rerender } = renderHook(() =>
-    useSigningSessionController(true),
-  );
-  await act(async () => {
-    await result.current.openSignRequest(request);
-  });
-  expect(
-    hasUnseenSigningActivity("alice", {
-      ...ownerSession,
-      kind: "session",
-      ownRequest: request,
-    }),
-  ).toBe(false);
-
-  const decline = {
-    id: 3,
-    status: "DECLINED" as const,
-    lastUpdated: "2026-10-01T11:00:00",
-  };
-  const changed = { ...ownerSession, participants: [peer, decline] };
-  mocks.mySessions = [changed];
-  rerender();
-  await act(async () => {
-    await result.current.requestData!.onRefresh();
-  });
-  expect(
-    hasUnseenSigningActivity("alice", { ...changed, kind: "session" }),
-  ).toBe(true);
-  preview = [...preview, { ...decline, name: "Carol" }];
-  await act(async () => {
-    await result.current.requestData!.onRefresh();
-  });
-  expect(
-    hasUnseenSigningActivity("alice", { ...changed, kind: "session" }),
-  ).toBe(false);
-});
-
-it("keeps a submitted owner signature read when the list catches up after the preview", async () => {
-  const participant = {
-    id: 1,
-    name: "Alice",
-    status: "PENDING" as const,
-    lastUpdated: "2026-10-01T10:00:00",
-  };
-  const ownerSession: SessionSummary = {
-    ...request,
-    participantCount: 1,
-    signedCount: 0,
-    finalized: false,
-    participants: [participant],
-  };
-  mocks.mySessions = [ownerSession];
-  let signed = false;
-  mocks.post.mockImplementation(async () => {
-    signed = true;
-  });
-  mocks.get.mockImplementation(async (url: string) => ({
-    data: url.endsWith("/document")
-      ? new Blob(["pdf"])
-      : {
-          ...request,
-          canSign: !signed,
-          myStatus: signed ? "SIGNED" : "PENDING",
-          participants: [
-            { ...participant, status: signed ? "SIGNED" : "PENDING" },
-          ],
-        },
-  }));
-  const { result, rerender } = renderHook(() =>
-    useSigningSessionController(true),
-  );
-  await act(async () => {
-    await result.current.openSignRequest(request);
-  });
-  await act(async () => {
-    await result.current.requestData!.onSign(new FormData());
-  });
-  const updatedSession: SessionSummary = {
-    ...ownerSession,
-    signedCount: 1,
     participants: [
-      { ...participant, status: "SIGNED", lastUpdated: "2026-10-01T11:00:00" },
+      {
+        id: 10,
+        userId: 1,
+        name: "Alice",
+        email: "Alice",
+        status: "PENDING",
+        lastUpdated: request.createdAt,
+      },
     ],
   };
-  mocks.mySessions = [updatedSession];
-  rerender();
-  expect(
-    hasUnseenSigningActivity("alice", { ...updatedSession, kind: "session" }),
-  ).toBe(false);
-
-  act(() => result.current.backToList());
-  const unseenDecision: SessionSummary = {
-    ...updatedSession,
-    participants: [
-      ...updatedSession.participants!,
-      { id: 2, status: "DECLINED", lastUpdated: "2026-10-01T12:00:00" },
-    ],
-  };
-  mocks.mySessions = [unseenDecision];
-  rerender();
-  expect(
-    hasUnseenSigningActivity("alice", { ...unseenDecision, kind: "session" }),
-  ).toBe(true);
+  const summary = { ...session, participantCount: 1, signedCount: 0 };
+  mocks.signRequests = [request];
+  mocks.mySessions = [summary];
+  mocks.get.mockImplementation(async (url: string) => ({
+    data:
+      url.endsWith("/pdf") || url.endsWith("/document")
+        ? new Blob(["pdf"])
+        : url.includes("/sign-requests/")
+          ? {
+              ...request,
+              myStatus: session.participants[0].status,
+              canSign: true,
+            }
+          : session,
+  }));
+  const { result } = renderHook(() => useSigningSessionController(true));
+  await act(async () => {
+    await result.current.openSession(summary);
+  });
+  expect(result.current.detailData?.onOpenMyRequest).toBeUndefined();
 });
-
-it.each(["1", 1])(
-  "lets an owner with account ID %s open their signing request and return to management after submitting",
-  async (accountId) => {
-    mocks.accountId = accountId;
-    const session: SessionDetail = {
-      ...request,
-      ownerEmail: "",
-      message: "",
-      updatedAt: request.createdAt,
-      finalized: false,
-      participants: [
-        {
-          id: 10,
-          userId: 1,
-          name: "Alice",
-          email: "Alice",
-          status: "PENDING",
-          lastUpdated: request.createdAt,
-        },
-      ],
-    };
-    const summary = { ...session, participantCount: 1, signedCount: 0 };
-    mocks.signRequests = [request];
-    mocks.mySessions = [summary];
-    mocks.get.mockImplementation(async (url: string) => ({
-      data:
-        url.endsWith("/pdf") || url.endsWith("/document")
-          ? new Blob(["pdf"])
-          : url.includes("/sign-requests/")
-            ? {
-                ...request,
-                myStatus: session.participants[0].status,
-                canSign: session.participants[0].status !== "SIGNED",
-              }
-            : session,
-    }));
-    mocks.post.mockImplementation(async () => {
-      session.participants[0].status = "SIGNED";
-      mocks.signRequests = [{ ...request, myStatus: "SIGNED" }];
-    });
-    const { result } = renderHook(() => useSigningSessionController(true));
-    await act(async () => {
-      await result.current.openSession(summary);
-    });
-    expect(result.current.detailData?.onOpenMyRequest).toBeTypeOf("function");
-    await act(async () => {
-      result.current.detailData!.onOpenMyRequest!();
-    });
-    expect(result.current.view).toBe("request");
-    expect(result.current.requestData?.canSign).toBe(true);
-    expect(result.current.requestData?.onManageSession).toBeTypeOf("function");
-    await act(async () => {
-      await result.current.requestData!.onSign(new FormData());
-    });
-    await act(async () => {
-      result.current.requestData!.onManageSession!();
-    });
-    expect(result.current.view).toBe("detail");
-    expect(result.current.detailData?.session.participants[0].status).toBe(
-      "SIGNED",
-    );
-    expect(result.current.detailData?.onOpenMyRequest).toBeUndefined();
-  },
-);
 
 it("does not reopen a request after the user returns to the session list", async () => {
   let complete!: (value: { data: Blob }) => void;
@@ -301,9 +139,6 @@ it("does not reopen a request after the user returns to the session list", async
   });
   expect(result.current.view).toBe("list");
   expect(result.current.requestData).toBeNull();
-  expect(
-    hasUnseenSigningActivity("alice", { ...request, kind: "request" }),
-  ).toBe(true);
   expect(mocks.setOverlay).toHaveBeenLastCalledWith(null);
 });
 
@@ -329,7 +164,7 @@ it("releases pending document loads when the workspace unmounts", async () => {
   expect(mocks.setOverlay).toHaveBeenLastCalledWith(null);
 });
 
-it("acknowledges a request only after its detail and PDF have opened", async () => {
+it("opens a request once its detail and PDF load", async () => {
   mocks.get.mockImplementation((url: string) =>
     Promise.resolve({
       data: url.endsWith("/document")
@@ -338,20 +173,14 @@ it("acknowledges a request only after its detail and PDF have opened", async () 
     }),
   );
   const { result } = renderHook(() => useSigningSessionController(true));
-  expect(
-    hasUnseenSigningActivity("alice", { ...request, kind: "request" }),
-  ).toBe(true);
   await act(async () => {
     await result.current.openSignRequest(request);
   });
   expect(result.current.view).toBe("request");
   expect(result.current.requestData?.onManageSession).toBeUndefined();
-  expect(
-    hasUnseenSigningActivity("alice", { ...request, kind: "request" }),
-  ).toBe(false);
 });
 
-it("acknowledges an expired invitation even when the empty document error arrives first", async () => {
+it("reports an expired invitation even when the empty document error arrives first", async () => {
   expectConsole.error(/Failed to load sign request/);
   let failDetail!: (reason: unknown) => void;
   mocks.get.mockImplementation((url: string) =>
@@ -381,9 +210,6 @@ it("acknowledges an expired invitation even when the empty document error arrive
   });
   expect(result.current.view).toBe("list");
   expect(result.current.requestData).toBeNull();
-  expect(
-    hasUnseenSigningActivity("alice", { ...request, kind: "request" }),
-  ).toBe(false);
   expect(mocks.alert).toHaveBeenLastCalledWith(
     expect.objectContaining({ body: "signRequest.accessExpired" }),
   );
@@ -398,25 +224,19 @@ it.each([
   { isAxiosError: true, response: { status: 500, data: "Server unavailable" } },
   { isAxiosError: true, response: { status: 403, data: "Access denied" } },
   new Error("Network unavailable"),
-])(
-  "retains unread activity when loading fails without confirmed expiry: %j",
-  async (error) => {
-    expectConsole.error(/Failed to load sign request/);
-    mocks.get.mockRejectedValue(error);
-    const { result } = renderHook(() => useSigningSessionController(true));
-    await act(async () => {
-      await result.current.openSignRequest(request);
-    });
-    expect(
-      hasUnseenSigningActivity("alice", { ...request, kind: "request" }),
-    ).toBe(true);
-    expect(mocks.alert).toHaveBeenLastCalledWith(
-      expect.objectContaining({ body: "signRequest.fetchFailed" }),
-    );
-  },
-);
+])("reports generic load failures without expiry: %j", async (error) => {
+  expectConsole.error(/Failed to load sign request/);
+  mocks.get.mockRejectedValue(error);
+  const { result } = renderHook(() => useSigningSessionController(true));
+  await act(async () => {
+    await result.current.openSignRequest(request);
+  });
+  expect(mocks.alert).toHaveBeenLastCalledWith(
+    expect.objectContaining({ body: "signRequest.fetchFailed" }),
+  );
+});
 
-it("does not acknowledge a late expiry response after leaving the request", async () => {
+it("ignores a late expiry response after leaving the request", async () => {
   let failDetail!: (reason: unknown) => void;
   mocks.get.mockImplementation((url: string) =>
     url.endsWith("/document")
@@ -438,13 +258,10 @@ it("does not acknowledge a late expiry response after leaving the request", asyn
     });
     await opening;
   });
-  expect(
-    hasUnseenSigningActivity("alice", { ...request, kind: "request" }),
-  ).toBe(true);
   expect(mocks.alert).not.toHaveBeenCalled();
 });
 
-it("does not acknowledge participant updates from a refresh after leaving the session", async () => {
+it("discards participant updates from a refresh after leaving the session", async () => {
   const detail: SessionDetail = {
     sessionId: "owner",
     documentName: "Test.pdf",
@@ -505,13 +322,7 @@ it("does not acknowledge participant updates from a refresh after leaving the se
     await refreshing;
   });
   expect(result.current.view).toBe("list");
-  expect(
-    hasUnseenSigningActivity("alice", {
-      ...summary,
-      participants: changed.participants,
-      kind: "session",
-    }),
-  ).toBe(true);
+  expect(result.current.detailData).toBeNull();
 });
 
 it("keeps the participant in the preview after signing and refreshes submitted marks", async () => {

@@ -48,7 +48,6 @@ export default function OnboardingModalSlide({
   allowDismiss = true,
 }: OnboardingModalSlideProps) {
   const { t } = useTranslation();
-  const { licenseNotice } = runtimeState;
   const flowState = { selectedRole: runtimeState.selectedRole };
 
   const heroType = slideDefinition.hero.type;
@@ -66,14 +65,6 @@ export default function OnboardingModalSlide({
     );
 
   const resolveLabel = (button: ButtonDefinition) => {
-    if (
-      button.type === "button" &&
-      slideDefinition.id === "server-license" &&
-      button.action === "see-plans" &&
-      licenseNotice.isOverLimit
-    ) {
-      return t("onboarding.serverLicense.upgrade", "Upgrade now →");
-    }
     const label = button.label ?? "";
     if (!label) return "";
     const fallback = label.split(".").pop() || label;

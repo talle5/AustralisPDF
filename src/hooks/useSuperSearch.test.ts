@@ -26,14 +26,6 @@ vi.mock("@editor/contexts/file/fileHooks", () => ({
   useFileActions: vi.fn(),
 }));
 
-vi.mock("@editor/auth/UseSession", () => ({
-  useAuth: vi.fn(() => ({
-    portalAccess: false,
-    isAdmin: false,
-    role: null,
-  })),
-}));
-
 vi.mock("@editor/services/fileStorage", () => ({
   fileStorage: {
     getLeafStirlingFileStubs: vi.fn(),

@@ -18,7 +18,6 @@ import { FolderMenu } from "@editor/components/filesPage/FolderMenu";
 import { NewFolderButton } from "@editor/components/filesPage/NewFolderButton";
 import { useFileLibraryWorkbenchBarButtons } from "@editor/components/filesPage/useFileLibraryWorkbenchBarButtons";
 
-import { useAuth } from "@editor/auth/UseSession";
 import { useSharingEnabled } from "@editor/hooks/useSharingEnabled";
 import { useFolders } from "@editor/contexts/FolderContext";
 import { useOpenFolder } from "@editor/components/filesPage/useOpenFolder";
@@ -127,30 +126,21 @@ export default function FileManagerView() {
   const { addFiles } = useFileHandler();
   const { config: appConfig } = useAppConfig();
   const isMobile = useIsMobile();
-  // Guests cannot use server storage; explain the disabled control before a request fails.
-  const { isAnonymous } = useAuth();
-  const signInRequiredReason = isAnonymous
-    ? t("filesPage.signInRequired", "Sign in to use cloud storage.")
-    : null;
   const connectedServer = useConnectedServer();
-  const refreshDisabledReason =
-    signInRequiredReason ??
-    (connectedServer
-      ? null
-      : t(
-          "filesPage.refreshNeedsConnection",
-          "Sign in to refresh from the server.",
-        ));
+  const refreshDisabledReason = connectedServer
+    ? null
+    : t(
+        "filesPage.refreshNeedsConnection",
+        "Sign in to refresh from the server.",
+      );
   const uploadEnabled = appConfig?.storageEnabled === true;
   const localProcessingOnly = useLocalProcessingOnly();
-  const saveToServerDisabledReason: string | null =
-    signInRequiredReason ??
-    (uploadEnabled
-      ? null
-      : t(
-          "filesPage.saveToServerDisabledHint",
-          "Saving to the server isn't enabled on this server. Ask your admin to enable it.",
-        ));
+  const saveToServerDisabledReason: string | null = uploadEnabled
+    ? null
+    : t(
+        "filesPage.saveToServerDisabledHint",
+        "Saving to the server isn't enabled on this server. Ask your admin to enable it.",
+      );
   const { actions: navActions } = useNavigationActions();
   const { requestNavigation } = useNavigationGuard();
   const { setActiveFileId } = useViewer();

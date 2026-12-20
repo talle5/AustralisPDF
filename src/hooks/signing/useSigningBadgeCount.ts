@@ -3,7 +3,6 @@ import {
   collectSigningItems,
   type SigningMenuItem,
 } from "@editor/utils/signingItems";
-import { useAuth } from "@editor/auth/UseSession";
 import { useGroupSigningState } from "@editor/hooks/useGroupSigningEnabled";
 import { useSigningSessions } from "@editor/hooks/signing/useSigningSessions";
 import { useSigningActivity } from "@editor/hooks/signing/useSigningActivity";
@@ -11,7 +10,7 @@ import { useSigningActivity } from "@editor/hooks/signing/useSigningActivity";
 /**
  * Counts unread invitations, participant decisions and completed documents.
  * Zero when group signing is disabled. Polls in the background
- * while enabled. Unsettled while auth, config or sessions load, or the session
+ * while enabled. Unsettled while config or sessions load, or the session
  * lookup fails; consumers may retain their previous count until it settles.
  */
 export function useSigningBadgeState(): {
@@ -19,7 +18,6 @@ export function useSigningBadgeState(): {
   settled: boolean;
   items: SigningMenuItem[];
 } {
-  const { loading: authLoading } = useAuth();
   const { enabled, settled: availabilitySettled } = useGroupSigningState();
   const { signRequests, mySessions, settled } = useSigningSessions({
     enabled,
@@ -35,7 +33,7 @@ export function useSigningBadgeState(): {
   return {
     items,
     count: items.filter((item) => item.unread).length,
-    settled: !authLoading && availabilitySettled && (!enabled || settled),
+    settled: availabilitySettled && (!enabled || settled),
   };
 }
 

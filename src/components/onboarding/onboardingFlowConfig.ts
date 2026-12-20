@@ -1,13 +1,7 @@
 import WelcomeSlide from "@editor/components/onboarding/slides/WelcomeSlide";
 import ProcessorIntroSlide from "@editor/components/onboarding/slides/ProcessorIntroSlide";
 import DesktopInstallSlide from "@editor/components/onboarding/slides/DesktopInstallSlide";
-import SecurityCheckSlide from "@editor/components/onboarding/slides/SecurityCheckSlide";
-import PlanOverviewSlide from "@editor/components/onboarding/slides/PlanOverviewSlide";
-import ServerLicenseSlide from "@editor/components/onboarding/slides/ServerLicenseSlide";
-import FirstLoginSlide from "@editor/components/onboarding/slides/FirstLoginSlide";
 import TourOverviewSlide from "@editor/components/onboarding/slides/TourOverviewSlide";
-import AnalyticsChoiceSlide from "@editor/components/onboarding/slides/AnalyticsChoiceSlide";
-import MFASetupSlide from "@editor/components/onboarding/slides/MFASetupSlide";
 import { LicenseNotice } from "@editor/types/types";
 import type {
   OSOption,
@@ -19,16 +13,10 @@ import type {
 export type { OSOption };
 
 export type SlideId =
-  | "first-login"
   | "welcome"
   | "processor-intro"
   | "desktop-install"
-  | "security-check"
-  | "admin-overview"
-  | "server-license"
-  | "tour-overview"
-  | "analytics-choice"
-  | "mfa-setup";
+  | "tour-overview";
 
 export type HeroType =
   | "rocket"
@@ -91,21 +79,6 @@ export type SlideDefinition = SlideDefinitionBase<
 >;
 
 export const SLIDE_DEFINITIONS: Record<SlideId, SlideDefinition> = {
-  "first-login": {
-    id: "first-login",
-    createSlide: ({
-      firstLoginUsername,
-      onPasswordChanged,
-      usingDefaultCredentials,
-    }) =>
-      FirstLoginSlide({
-        username: firstLoginUsername || "",
-        onPasswordChanged: onPasswordChanged || (() => {}),
-        usingDefaultCredentials: usingDefaultCredentials || false,
-      }),
-    hero: { type: "lock" },
-    buttons: [], // Form has its own submit button
-  },
   welcome: {
     id: "welcome",
     createSlide: () => WelcomeSlide(),
@@ -182,93 +155,6 @@ export const SLIDE_DEFINITIONS: Record<SlideId, SlideDefinition> = {
       },
     ],
   },
-  "security-check": {
-    id: "security-check",
-    createSlide: ({ selectedRole, onRoleSelect }) =>
-      SecurityCheckSlide({ selectedRole, onRoleSelect }),
-    hero: { type: "shield" },
-    buttons: [
-      {
-        key: "security-back",
-        type: "button",
-        label: "onboarding.buttons.back",
-        variant: "secondary",
-        group: "left",
-        action: "prev",
-      },
-      {
-        key: "security-next",
-        type: "button",
-        label: "onboarding.buttons.next",
-        variant: "primary",
-        group: "right",
-        action: "security-next",
-        disabledWhen: (state) => !state.selectedRole,
-      },
-    ],
-  },
-  "admin-overview": {
-    id: "admin-overview",
-    createSlide: ({ licenseNotice, loginEnabled }) =>
-      PlanOverviewSlide({ isAdmin: true, licenseNotice, loginEnabled }),
-    hero: { type: "diamond" },
-    buttons: [
-      {
-        key: "admin-back",
-        type: "icon",
-        icon: "chevron-left",
-        group: "left",
-        action: "prev",
-      },
-      {
-        key: "admin-show",
-        type: "button",
-        label: "onboarding.buttons.showMeAround",
-        variant: "primary",
-        group: "right",
-        action: "launch-admin",
-      },
-      {
-        key: "admin-skip",
-        type: "button",
-        label: "onboarding.buttons.skipTheTour",
-        variant: "secondary",
-        group: "left",
-        action: "skip-to-license",
-      },
-    ],
-  },
-  "server-license": {
-    id: "server-license",
-    createSlide: ({ licenseNotice }) => ServerLicenseSlide({ licenseNotice }),
-    hero: { type: "dual-icon" },
-    buttons: [
-      {
-        key: "license-back",
-        type: "icon",
-        icon: "chevron-left",
-        group: "left",
-        action: "prev",
-      },
-      {
-        key: "license-close",
-        type: "button",
-        label: "onboarding.buttons.skipForNow",
-        variant: "secondary",
-        group: "left",
-        action: "close",
-      },
-      {
-        key: "license-see-plans",
-        type: "button",
-        label: "onboarding.serverLicense.seePlans",
-        variant: "primary",
-        accent: "premium",
-        group: "right",
-        action: "see-plans",
-      },
-    ],
-  },
   "tour-overview": {
     id: "tour-overview",
     createSlide: () => TourOverviewSlide(),
@@ -298,36 +184,5 @@ export const SLIDE_DEFINITIONS: Record<SlideId, SlideDefinition> = {
         action: "launch-tools",
       },
     ],
-  },
-  "analytics-choice": {
-    id: "analytics-choice",
-    createSlide: ({ analyticsError }) =>
-      AnalyticsChoiceSlide({ analyticsError }),
-    hero: { type: "analytics" },
-    buttons: [
-      {
-        key: "analytics-disable",
-        type: "button",
-        label: "no",
-        variant: "secondary",
-        group: "left",
-        action: "disable-analytics",
-      },
-      {
-        key: "analytics-enable",
-        type: "button",
-        label: "yes",
-        variant: "primary",
-        group: "right",
-        action: "enable-analytics",
-      },
-    ],
-  },
-  "mfa-setup": {
-    id: "mfa-setup",
-    createSlide: ({ onMfaSetupComplete = () => {} }: SlideFactoryParams) =>
-      MFASetupSlide({ onMfaSetupComplete }),
-    hero: { type: "lock" },
-    buttons: [], // Form has its own submit button
   },
 };

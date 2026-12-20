@@ -8,7 +8,6 @@ import React, {
   type RefCallback,
 } from "react";
 import { Loader, Menu, Tooltip } from "@mantine/core";
-import { useNavigate } from "react-router-dom";
 import { useStableCallback } from "@editor/hooks/useStableCallback";
 import { ActionIcon } from "@editor/ui/ActionIcon";
 import { NavSurface } from "@editor/ui/NavSurface";
@@ -29,7 +28,6 @@ import {
 import { useViewer } from "@editor/contexts/ViewerContext";
 import { useFileHandler } from "@editor/hooks/useFileHandler";
 import { openFilesFromDisk } from "@editor/services/openFilesFromDisk";
-import { useAccountIdentity } from "@editor/hooks/useAccountIdentity";
 import { useFreeCreditsSummary } from "@editor/hooks/useFreeCreditsSummary";
 import { useOpenPlan } from "@editor/hooks/useOpenPlan";
 import { NavFooter } from "@editor/components/shared/navFooter/NavFooter";
@@ -78,11 +76,6 @@ import { useToolEligibleFileIds } from "@editor/contexts/ToolFileEligibilityCont
 import { useWorkbenchFileDrop } from "@editor/components/layout/useWorkbenchFileDrop";
 import { useDamagedFileRepair } from "@editor/contexts/DamagedFileRepairContext";
 import "@editor/components/shared/FileSidebar.css";
-import {
-  CONNECTED_ACCOUNTS_SETTINGS_PATH,
-  useOneDriveSave,
-} from "@editor/hooks/useOneDriveSave";
-import { hasUnsavedCloudChanges } from "@editor/services/oneDriveSave";
 
 // Shared with the processor sidebar via tokens, so the two cannot drift.
 const SIDEBAR_WIDTH = "var(--sidebar-w)";
@@ -590,7 +583,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
 
     const { config } = useAppConfig();
     const cloudPickers = useCloudFilePickers();
-    const navigate = useNavigate();
     const { state } = useFileState();
     const { actions: fileActions } = useFileActions();
     const damagedRepair = useDamagedFileRepair();
@@ -604,8 +596,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
     const { addFiles } = useFileHandler();
     const indexedDB = useIndexedDB();
 
-    const { displayName, profilePictureUrl, isAnonymous } =
-      useAccountIdentity();
     const credits = useFreeCreditsSummary();
     const openPlan = useOpenPlan();
 
@@ -648,9 +638,8 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
     const [renameTarget, setRenameTarget] = useState<StirlingFileStub | null>(
       null,
     );
-    // Storage gate: only offer Save-to-cloud when the server allows it and
-    // the user is signed in (guests have no cloud library).
-    const storageEnabled = config?.storageEnabled === true && !isAnonymous;
+    // Storage gate: only offer Save-to-cloud when the server allows it.
+    const storageEnabled = config?.storageEnabled === true;
 
     // Only the newest read may publish: coalesced refreshes overlap when a scan
     // outlasts the window, and a slow one finishing last would otherwise
@@ -806,21 +795,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
         });
       }
     });
-
-    const oneDriveSave = useOneDriveSave();
-    const oneDriveHandlers = useMemo(() => {
-      const forStub =
-        (act: (stub: StirlingFileStub) => unknown) => (fileId: FileId) => {
-          const stub = allFileStubs.find((s) => s.id === fileId);
-          if (stub) void act(stub);
-        };
-      return {
-        save: forStub(oneDriveSave.save),
-        saveCopy: forStub(oneDriveSave.saveCopy),
-        saveToFolder: forStub(oneDriveSave.saveToFolder),
-        open: forStub(oneDriveSave.openInOneDrive),
-      };
-    }, [allFileStubs, oneDriveSave]);
 
     const handleDuplicate = useStableCallback(async (fileId: FileId) => {
       const stub = allFileStubs.find((s) => s.id === fileId);
@@ -1003,15 +977,9 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
         body: failedPicker.error,
         expandable: false,
         durationMs: 8000,
-        ...(failedPicker.reconnectNeeded
-          ? {
-              buttonText: t("oneDriveSave.reconnect", "Reconnect"),
-              buttonCallback: () => navigate(CONNECTED_ACCOUNTS_SETTINGS_PATH),
-            }
-          : {}),
       });
       failedPicker.clearError();
-    }, [failedPicker, navigate, t]);
+    }, [failedPicker]);
 
     const handleFileClick = useStableCallback(async (fileId: FileId) => {
       const stub = allFileStubs.find((s) => s.id === fileId);
@@ -1231,25 +1199,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
           canSaveToCloud={storageEnabled && fileOrigin !== "shared-with-me"}
           isUploadedToCloud={fileOrigin === "cloud"}
           hasOneDriveOrigin={Boolean(stub.cloudOrigin)}
-          oneDriveUnsaved={
-            oneDriveSave.available && hasUnsavedCloudChanges(stub)
-          }
           oneDriveName={stub.cloudOrigin?.name}
-          onOpenInOneDrive={
-            stub.cloudOrigin?.webUrl ? oneDriveHandlers.open : undefined
-          }
-          savingToOneDrive={oneDriveSave.saving === stub.id}
-          onSaveToOneDrive={
-            oneDriveSave.available ? oneDriveHandlers.save : undefined
-          }
-          onSaveCopyToOneDrive={
-            oneDriveSave.available ? oneDriveHandlers.saveCopy : undefined
-          }
-          onSaveToOneDriveFolder={
-            oneDriveSave.canSaveToFolder
-              ? oneDriveHandlers.saveToFolder
-              : undefined
-          }
           onVersionHistory={handleVersionHistory}
           hasVersionHistory={(stub.versionNumber ?? 1) > 1}
           primaryLabel={
@@ -1387,8 +1337,8 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
 
         <NavFooter
           className="file-sidebar-footer-box"
-          displayName={displayName}
-          profilePictureUrl={profilePictureUrl}
+          displayName=""
+          profilePictureUrl={null}
           onOpenSettings={onOpenSettings}
           showAccount={!accountHoisted}
           credits={credits}

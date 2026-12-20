@@ -42,7 +42,6 @@ import { useFolders } from "@editor/contexts/FolderContext";
 import { getFileOrigin } from "@editor/components/filesPage/fileOrigin";
 import { useRoutedLibraryViewState } from "@editor/components/filesPage/useRoutedLibraryViewState";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useAuth } from "@editor/auth/UseSession";
 
 export const FILES_PAGE_VIEW_MODES = ["grid", "list"] as const;
 export type FilesPageViewMode = (typeof FILES_PAGE_VIEW_MODES)[number];
@@ -181,7 +180,6 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
   const folders = useFolders();
   const { actions: fileActions } = useFileActions();
   const { config: appConfig } = useAppConfig();
-  const { isAnonymous } = useAuth();
 
   // Refs keep workspace changes from restarting library refreshes.
   const { openFileIdsRef, onOpenFilesDetached } = useDiskLinkReconcile();
@@ -225,7 +223,7 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
       const merged = await reconcileServerFiles(localLeaf, {
         storageEnabled,
         shareLinksEnabled,
-        isAnonymous,
+        isAnonymous: true,
       });
       if (gen !== refreshGenRef.current) return;
       setAllFiles(merged);
@@ -244,7 +242,6 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
     setFoldersError,
     storageEnabled,
     shareLinksEnabled,
-    isAnonymous,
     openFileIdsRef,
     onOpenFilesDetached,
   ]);

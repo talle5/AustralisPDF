@@ -6,7 +6,6 @@ import { StirlingFileStub, StirlingFile } from "@editor/types/fileContext";
 import { FileId } from "@editor/types/fileContext";
 import apiClient from "@editor/services/apiClient";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useAuth } from "@editor/auth/UseSession";
 import { useDiskLinkReconcile } from "@editor/hooks/useDiskLinkReconcile";
 
 interface StoredFileResponse {
@@ -38,7 +37,6 @@ export const useFileManager = () => {
   const [loading, setLoading] = useState(false);
   const indexedDB = useIndexedDB();
   const { config } = useAppConfig();
-  const { isAnonymous } = useAuth();
 
   // Refs inside, so loadRecentFiles isn't recreated on every workbench change -
   // its consumers re-run it on identity change, which would loop.
@@ -127,9 +125,7 @@ export const useFileManager = () => {
       );
       let combinedStubs = stirlingFileStubs;
 
-      // Guests have no server storage; the request would only 401.
-      const shouldFetchServerFiles =
-        config?.storageEnabled === true && !isAnonymous;
+      const shouldFetchServerFiles = config?.storageEnabled === true;
 
       if (shouldFetchServerFiles) {
         try {
@@ -384,7 +380,6 @@ export const useFileManager = () => {
     config?.enableLogin,
     config?.storageEnabled,
     config?.storageShareLinksEnabled,
-    isAnonymous,
     normalizeServerFileName,
     openFileIdsRef,
     onOpenFilesDetached,

@@ -2,7 +2,6 @@ import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsCard } from "@editor/components/shared/config/SettingsCard";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { AdminSetupBanner } from "@editor/components/shared/config/configSections/preferences/AdminSetupBanner";
 import { AppearanceCard } from "@editor/components/shared/config/configSections/preferences/AppearanceCard";
 import { EditorDefaultsCard } from "@editor/components/shared/config/configSections/preferences/EditorDefaultsCard";
 import { DownloadsCard } from "@editor/components/shared/config/configSections/preferences/DownloadsCard";
@@ -22,9 +21,7 @@ export interface PreferencesSectionProps {
   desktopInstall?: DesktopInstall;
   desktopUpdateMode?: DesktopUpdateModeControl;
   /**
-   * The Account and Two-factor cards. Core has no accounts, so the flavors that
-   * do pass them in (AccountCards) rather than core reaching into proprietary.
-   * The slot supplies its own `<section>` wrappers and anchors.
+   * Optional slot for account-related cards.
    */
   accountSlot?: ReactNode;
   /** Extra rows under Editor defaults: login landing, desktop file defaults. */
@@ -48,7 +45,6 @@ function focusIsHotkeys(): boolean {
  * registered tool and would otherwise bury everything above it.
  */
 export default function PreferencesSection({
-  hideAdminBanner = false,
   hideUpdateSection = false,
   desktopInstall,
   desktopUpdateMode,
@@ -67,8 +63,6 @@ export default function PreferencesSection({
   return (
     <div className="settings-section-container">
       <div className="preferences-section">
-        {!hideAdminBanner && <AdminSetupBanner />}
-
         {accountSlot}
 
         <SettingsCard

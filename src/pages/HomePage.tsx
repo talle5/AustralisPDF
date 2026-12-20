@@ -68,7 +68,6 @@ import { useNewFolderFlow } from "@editor/hooks/useNewFolderFlow";
 import { NewFolderButton } from "@editor/components/filesPage/NewFolderButton";
 import MobileUploadModal from "@editor/components/shared/MobileUploadModal";
 import { useLibraryRefresh } from "@editor/hooks/useLibraryRefresh";
-import { useAuth } from "@editor/auth/UseSession";
 import { canPickDirectory } from "@editor/services/directoryPicker";
 import { useLibraryUpload } from "@editor/components/filesPage/useLibraryUpload";
 import { useProcessingFolderCreation } from "@editor/hooks/useProcessingFolderCreation";
@@ -876,7 +875,6 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
       serverFolderBlock,
     } = useNewFolderFlow();
     const { refreshing, refresh: refreshLibrary } = useLibraryRefresh();
-    const { isAnonymous } = useAuth();
     const { config: appConfig } = useAppConfig();
     const [mobileUploadOpen, setMobileUploadOpen] = useState(false);
     const isMobileViewport = useIsMobile();
@@ -884,9 +882,6 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
     // affordance: on a phone you are already where the files are.
     const mobileUploadAvailable =
       Boolean(appConfig?.enableMobileScanner) && !isMobileViewport;
-    const signInRequired = isAnonymous
-      ? t("filesPage.signInRequired", "Sign in to use cloud storage.")
-      : null;
 
     return (
       <>
@@ -927,8 +922,7 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
               ),
               label: t("filesPage.refresh", "Refresh"),
               onClick: () => void refreshLibrary(),
-              disabled: refreshing || signInRequired !== null,
-              disabledTooltip: signInRequired ?? undefined,
+              disabled: refreshing,
               testId: "files-rail-refresh",
             },
             ...(mobileUploadAvailable

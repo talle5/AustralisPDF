@@ -1,5 +1,4 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { useAuth } from "@editor/auth/UseSession";
 import {
   getSigningSeenVersion,
   hasUnseenSigningActivity,
@@ -7,10 +6,9 @@ import {
 } from "@editor/services/signingSeenStore";
 import type { SigningItem, SigningMenuItem } from "@editor/utils/signingItems";
 
-/** Shares account-scoped unread indicators between the popover and expanded session table. */
+/** Shares unread indicators between the popover and expanded session table. */
 export function useSigningActivity(items: SigningItem[]): SigningMenuItem[] {
-  const { user } = useAuth();
-  const accountId = user?.id ?? null;
+  const accountId: string | null = null;
   const version = useSyncExternalStore(
     subscribeSigningSeen,
     getSigningSeenVersion,

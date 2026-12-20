@@ -33,9 +33,6 @@ vi.mock("react-i18next", () => ({
       ),
   }),
 }));
-vi.mock("@editor/auth/UseSession", () => ({
-  useAuth: () => ({ user: { id: "1" } }),
-}));
 vi.mock("@editor/api/users", () => ({ fetchUsers: vi.fn() }));
 vi.mock("@editor/components/toast", () => ({ alert: vi.fn() }));
 
@@ -284,7 +281,7 @@ it.each([{ availableUsers: users }, { availableUsers: [users[0]] }])(
   "allows the owner as the only signer, including a directory scoped to their own account",
   async ({ availableUsers }) => {
     const { user, onSubmit } = show({ availableUsers });
-    const self = screen.getByRole("checkbox", { name: "Owner (@owner) (You)" });
+    const self = screen.getByRole("checkbox", { name: "Owner (@owner)" });
     await user.click(self);
     expect(screen.getByLabelText("Selected participant IDs")).toHaveTextContent(
       "1",
@@ -302,9 +299,7 @@ it.each([{ availableUsers: users }, { availableUsers: [users[0]] }])(
 
 it("keeps the owner selected while adding other participants", async () => {
   const { user } = show();
-  await user.click(
-    screen.getByRole("checkbox", { name: "Owner (@owner) (You)" }),
-  );
+  await user.click(screen.getByRole("checkbox", { name: "Owner (@owner)" }));
   await user.click(screen.getByRole("checkbox", { name: /Bob/ }));
   expect(screen.getByLabelText("Selected participant IDs")).toHaveTextContent(
     "1,2",
@@ -401,8 +396,6 @@ it("preserves the existing dropdown selector for other callers", async () => {
   ).not.toBeInTheDocument();
   await user.click(screen.getByRole("option", { name: /Alice/ }));
   expect(onChange).toHaveBeenCalledWith([2, 3]);
-  await user.click(
-    screen.getByRole("option", { name: "Owner (@owner) (You)" }),
-  );
+  await user.click(screen.getByRole("option", { name: "Owner (@owner)" }));
   expect(onChange).toHaveBeenLastCalledWith([2, 1]);
 });

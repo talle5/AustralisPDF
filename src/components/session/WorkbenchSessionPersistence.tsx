@@ -12,7 +12,6 @@ import {
   useNavigationState,
 } from "@editor/contexts/NavigationContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
-import { useAuth } from "@editor/auth/UseSession";
 import { useLocation } from "react-router-dom";
 import { isAuthRoute } from "@editor/constants/routes";
 import { fileStorage } from "@editor/services/fileStorage";
@@ -22,7 +21,6 @@ import { launchFilesPending } from "@editor/services/launchFiles";
 import {
   beginRestoredView,
   clearWorkbenchSession,
-  fingerprintOwner,
   resumeWorkbenchSession,
   endRestoredView,
   isSeedableView,
@@ -131,7 +129,6 @@ export function WorkbenchSessionPersistence() {
   const { workbench } = useNavigationState();
   const { actions: navigationActions } = useNavigationActions();
   const { activeFileId, setActiveFileId } = useViewer();
-  const { user, loading: authLoading } = useAuth();
   // Login/signup mount the editor's providers too. Nothing there is the user's workbench, so this
   // records nothing and restores nothing - otherwise signing out rebuilds it on the login screen.
   const { pathname } = useLocation();
@@ -140,24 +137,6 @@ export function WorkbenchSessionPersistence() {
   // asking for it. A recorded document view must not displace that; the files it records
   // are still reopened underneath.
   const pathOwnsView = pathname.startsWith("/files");
-  const userId = user?.id != null ? String(user.id) : null;
-  // Fingerprinted, never stored raw - see fingerprintOwner. Computed asynchronously, so writes
-  // hold off until it lands rather than stamping the record "nobody's" and then failing its own
-  // ownership check.
-  const [owner, setOwner] = useState<string | null>(null);
-  useEffect(() => {
-    if (userId == null) {
-      setOwner(null);
-      return;
-    }
-    let cancelled = false;
-    void fingerprintOwner(userId).then((fingerprint) => {
-      if (!cancelled) setOwner(fingerprint);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
   const { t } = useTranslation();
   // Captured before the writer below can overwrite it with the empty boot state.
   const [saved] = useState(readWorkbenchSession);
@@ -176,8 +155,6 @@ export function WorkbenchSessionPersistence() {
 
   const write = useCallback(() => {
     if (!store || !restoreSettled.current) return;
-    // A known identity whose fingerprint has not landed yet: wait, do not stamp it as nobody's.
-    if (userId != null && owner == null) return;
     const state = store.getState();
     if (awaitingLaunchedFile.current && state.files.ids.length === 0) return;
     awaitingLaunchedFile.current = false;
@@ -192,12 +169,12 @@ export function WorkbenchSessionPersistence() {
         .map(toOriginal)
         .filter(isPresent),
       workbench,
-      userId: owner,
+      userId: null,
       activeFileId: activeFileId
         ? (toOriginal(activeFileId as FileId) ?? undefined)
         : undefined,
     });
-  }, [store, workbench, activeFileId, userId, owner]);
+  }, [store, workbench, activeFileId]);
 
   // Read by the file subscription, which must not resubscribe on every view change.
   const writeRef = useRef(write);
@@ -228,8 +205,6 @@ export function WorkbenchSessionPersistence() {
   useEffect(() => {
     if (restoreStarted.current) return;
     if (onAuthRoute) return;
-    // Who is signed in decides whether this record is theirs to reopen, so settle that first.
-    if (authLoading) return;
     restoreStarted.current = true;
 
     const nothingToDo =
@@ -243,11 +218,8 @@ export function WorkbenchSessionPersistence() {
     }
 
     void (async () => {
-      // A tab can outlive a sign-out (the logout clears it, but a 401 bounce or an expiry does
-      // not), and the next person to sign in here must not open the last person's documents.
-      const currentOwner =
-        userId == null ? null : await fingerprintOwner(userId);
-      if ((saved.userId ?? null) !== currentOwner) {
+      // Discard any legacy record tied to a specific user account.
+      if ((saved.userId ?? null) !== null) {
         clearWorkbenchSession();
         restoreSettled.current = true;
         return;
@@ -344,8 +316,6 @@ export function WorkbenchSessionPersistence() {
     navigationActions,
     setActiveFileId,
     t,
-    authLoading,
-    userId,
     onAuthRoute,
     pathOwnsView,
   ]);

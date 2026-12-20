@@ -13,7 +13,7 @@ export interface SettingsToggleRowProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
-  /** The read-only cursor treatment from useLoginRequired. */
+  /** Custom styles for the Switch control. */
   styles?: SwitchProps["styles"];
   /** An unmet prerequisite, shown under the label. */
   note?: ReactNode;

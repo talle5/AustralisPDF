@@ -39,8 +39,8 @@ vi.mock("@editor/contexts/file/fileHooks", () => ({
 vi.mock("@editor/contexts/AppConfigContext", () => ({
   useAppConfig: () => ({ config: { storageEnabled: true } }),
 }));
-vi.mock("@editor/hooks/useGoogleDrivePicker", () => ({
-  useGoogleDrivePicker: () => ({ isEnabled: false, openPicker: vi.fn() }),
+vi.mock("@editor/hooks/useCloudFilePickers", () => ({
+  useCloudFilePickers: () => [],
 }));
 vi.mock("@editor/contexts/NavigationContext", () => ({
   useNavigationState: () => ({ workbench: "viewer" }),
@@ -52,13 +52,6 @@ vi.mock("@editor/contexts/ViewerContext", () => ({
 }));
 vi.mock("@editor/hooks/useFileHandler", () => ({
   useFileHandler: () => ({ addFiles: vi.fn() }),
-}));
-vi.mock("@editor/hooks/useAccountIdentity", () => ({
-  useAccountIdentity: () => ({
-    displayName: "",
-    profilePictureUrl: null,
-    isAnonymous: false,
-  }),
 }));
 vi.mock("@editor/hooks/useFreeCreditsSummary", () => ({
   useFreeCreditsSummary: () => null,

@@ -14,7 +14,6 @@ const MobileSignPage = lazy(() => import("@editor/pages/MobileSignPage"));
 
 // Import global styles
 import "@editor/styles/tailwind.css";
-import "@editor/styles/cookieconsent.css";
 import "@editor/styles/index.css";
 
 // Import file ID debugging helpers (development only)
