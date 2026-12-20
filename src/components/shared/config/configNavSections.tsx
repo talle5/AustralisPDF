@@ -16,16 +16,6 @@ import type {
 // config/types so type-only consumers don't pull the section tree in.
 export type { ConfigNavItem, ConfigNavSection };
 
-export interface ConfigColors {
-  navBg: string;
-  sectionTitle: string;
-  navItem: string;
-  navItemActive: string;
-  navItemActiveBg: string;
-  contentBg: string;
-  headerBorder: string;
-}
-
 /** Nav key of the Preferences page every flavor shares. */
 export const PREFERENCES_ITEM_KEY = "general";
 

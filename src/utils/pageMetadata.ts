@@ -30,12 +30,6 @@ export function getFirstPageDimensionsFromMetadata(
   return getPageDimensions(metadata.pages[0]);
 }
 
-export function getFirstPageDimensionsFromStub(
-  file?: StirlingFileStub,
-): PageDimensions {
-  return getFirstPageDimensionsFromMetadata(file?.processedFile);
-}
-
 export function getFirstPageAspectRatioFromMetadata(
   metadata?: ProcessedFileMetadata | null,
 ): number | null {

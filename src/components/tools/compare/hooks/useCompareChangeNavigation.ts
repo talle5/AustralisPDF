@@ -296,7 +296,3 @@ export const useCompareChangeNavigation = (
     [baseScrollRef, comparisonScrollRef],
   );
 };
-
-export type UseCompareChangeNavigationReturn = ReturnType<
-  typeof useCompareChangeNavigation
->;

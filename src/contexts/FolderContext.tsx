@@ -1093,8 +1093,3 @@ export function useFolders(): FolderContextValue {
   }
   return ctx;
 }
-
-/** Optional version - returns null when used outside the provider. */
-export function useOptionalFolders(): FolderContextValue | null {
-  return useContext(FolderContext);
-}

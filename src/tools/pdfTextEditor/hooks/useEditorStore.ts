@@ -91,11 +91,3 @@ export function useEditorState<T>(
 function identity<T>(value: T): T {
   return value;
 }
-
-/** Test-only - drop the singleton so the next mount starts fresh. */
-export function __resetEditorStoreForTests(): void {
-  if (__singleton) {
-    __singleton.dispose();
-    __singleton = null;
-  }
-}

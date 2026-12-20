@@ -64,33 +64,11 @@ export const isImageFormat = (extension: string): boolean => {
   );
 };
 
-export const isSvgFormat = (extension: string): boolean => {
-  return extension.toLowerCase() === "svg";
-};
-
 /**
  * Checks if the given extension is a web format
  */
 export const isWebFormat = (extension: string): boolean => {
   return ["html", "zip"].includes(extension.toLowerCase());
-};
-
-/**
- * Checks if the given extension is an office format (Word, Excel, PowerPoint, OpenOffice)
- * These formats require individual file processing
- */
-export const isOfficeFormat = (extension: string): boolean => {
-  return [
-    "docx",
-    "doc",
-    "odt", // Word processors
-    "xlsx",
-    "xls",
-    "ods", // Spreadsheets
-    "pptx",
-    "ppt",
-    "odp", // Presentations
-  ].includes(extension.toLowerCase());
 };
 
 /**

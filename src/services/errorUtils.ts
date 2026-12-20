@@ -76,14 +76,6 @@ export function broadcastErroredFiles(fileIds: string[]) {
   );
 }
 
-export function isZeroByte(
-  file: File | { size?: number } | null | undefined,
-): boolean {
-  if (!file) return true;
-  const size = file.size;
-  return typeof size === "number" ? size <= 0 : true;
-}
-
 export function isEmptyOutput(files: File[] | null | undefined): boolean {
   if (!files || files.length === 0) return true;
   return files.every((f) => f?.size === 0);

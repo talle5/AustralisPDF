@@ -256,16 +256,6 @@ export function chainOutputFormat(
   return spec ? resolveOutput(spec, last.parameters).format : undefined;
 }
 
-/** Unknown operations are not claimed to be a problem. */
-export function toolAcceptsFormat(
-  operation: string,
-  format: ToolFormat,
-  toolIO: ToolIOTable = TOOL_IO,
-): boolean {
-  const spec = toolIOFor(operation, toolIO);
-  return spec ? acceptsFormat(spec, format) : true;
-}
-
 /**
  * Uses detected encryption, the signed-PDF edit policy and endpoint input restrictions. Encrypted PDFs
  * require declared support; undeclared endpoints keep their own validation for other inputs.
@@ -298,15 +288,4 @@ export function toolAcceptsFile(
   if (spec.inputExtensions)
     return spec.inputExtensions.includes(detectFileExtension(file.name));
   return formats.some((format) => acceptsFormat(spec, format));
-}
-
-export function hasBlockingDiagnostics(diagnostics: ToolDiagnostic[]): boolean {
-  return diagnostics.some((d) => d.severity === "ERROR");
-}
-
-export function diagnosticsForStep(
-  diagnostics: ToolDiagnostic[],
-  stepIndex: number,
-): ToolDiagnostic[] {
-  return diagnostics.filter((d) => d.stepIndex === stepIndex);
 }

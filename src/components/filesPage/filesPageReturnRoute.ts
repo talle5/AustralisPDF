@@ -43,18 +43,6 @@ function refreshSnapshot(): void {
   }
 }
 
-export function setFilesPageReturnRoute(route: string, label?: string): void {
-  try {
-    sessionStorage.setItem(SESSION_KEY, route);
-    if (label) sessionStorage.setItem(SESSION_LABEL_KEY, label);
-    else sessionStorage.removeItem(SESSION_LABEL_KEY);
-    refreshSnapshot();
-    window.dispatchEvent(new CustomEvent("stirling-filespage-return-changed"));
-  } catch {
-    /* ignore */
-  }
-}
-
 export function clearFilesPageReturnRoute(): void {
   try {
     sessionStorage.removeItem(SESSION_KEY);

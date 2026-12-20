@@ -4,7 +4,6 @@ import {
   defineCustomTool,
 } from "@editor/hooks/tools/shared/useToolOperation";
 import {
-  objectToFormData,
   type ToolApiParams,
   type ToolEndpoint,
 } from "@editor/hooks/tools/shared/toolApiMapping";
@@ -71,17 +70,6 @@ export const addStampFromApiParams = (
 
   return result;
 };
-
-export const buildAddStampFormData = (
-  parameters: AddStampParameters,
-  file: File,
-): FormData =>
-  objectToFormData(
-    addStampToApiParams(parameters),
-    parameters.stampType === "image" && parameters.stampImage
-      ? { fileInput: file, stampImage: parameters.stampImage }
-      : { fileInput: file },
-  );
 
 const customProcessor = createCustomProcessor<AddStampParameters>(
   "addStamp",

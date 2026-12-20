@@ -67,7 +67,3 @@ export function updateToastProgress(id: string, progress: number) {
 export function dismissToast(id: string) {
   _api?.get()?.dismiss(id);
 }
-
-export function dismissAllToasts() {
-  _api?.get()?.dismissAll();
-}

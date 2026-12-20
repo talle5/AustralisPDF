@@ -893,16 +893,12 @@ const languageDefinitions: LanguageDefinition[] = [
 // Build lookup maps for efficient access
 const browserToOcrMap = new Map<string, string>();
 const ocrToDisplayMap = new Map<string, string>();
-const displayToOcrMap = new Map<string, string>();
 const ocrToBrowserMap = new Map<string, string[]>();
 
 // Populate lookup maps
 languageDefinitions.forEach((lang) => {
   // OCR code to display name
   ocrToDisplayMap.set(lang.ocrCode, lang.displayName);
-
-  // Display name to OCR code
-  displayToOcrMap.set(lang.displayName.toLowerCase(), lang.ocrCode);
 
   // OCR code to browser codes
   ocrToBrowserMap.set(lang.ocrCode, lang.browserCodes);
@@ -974,21 +970,6 @@ export function getOcrDisplayName(ocrCode: string): string {
 }
 
 /**
- * Gets the OCR code from a display name
- *
- * @param displayName - The display name (e.g., 'English', 'German')
- * @returns OCR code if found, null if no match
- *
- * @example
- * getOcrCodeFromDisplayName('German') // Returns 'deu'
- * getOcrCodeFromDisplayName('English') // Returns 'eng'
- * getOcrCodeFromDisplayName('chinese (simplified)') // Returns 'chi_sim' (case insensitive)
- */
-export function getOcrCodeFromDisplayName(displayName: string): string | null {
-  return displayToOcrMap.get(displayName.toLowerCase()) || null;
-}
-
-/**
  * Gets the browser language codes for an OCR language code
  *
  * @param ocrCode - The OCR language code (e.g., 'eng', 'deu')
@@ -1031,10 +1012,3 @@ export function getAutoOcrLanguage(currentLanguage: string): string[] {
 export function getAllLanguageDefinitions(): LanguageDefinition[] {
   return [...languageDefinitions];
 }
-
-/**
- * Legacy compatibility - provides the same interface as tempOcrLanguages.ts
- */
-export const tempOcrLanguages = {
-  lang: Object.fromEntries(ocrToDisplayMap),
-} as const;

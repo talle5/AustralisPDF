@@ -112,34 +112,3 @@ export function buildQuickKeySet(
   });
   return quickKeys;
 }
-
-/**
- * Helper for building quickKey sets from IndexedDB metadata
- */
-export function buildQuickKeySetFromMetadata(
-  metadata: Array<{ name: string; size: number; lastModified: number }>,
-): Set<string> {
-  const quickKeys = new Set<string>();
-  metadata.forEach((meta) => {
-    // Format: name|size|lastModified (same as createQuickKey)
-    const quickKey = `${meta.name}|${meta.size}|${meta.lastModified}`;
-    quickKeys.add(quickKey);
-  });
-  return quickKeys;
-}
-
-/**
- * Get primary file (first in list) - commonly used pattern
- */
-export function getPrimaryFile(
-  stateRef: React.MutableRefObject<FileContextState>,
-  filesRef: React.MutableRefObject<Map<FileId, File>>,
-): { file?: File; record?: StirlingFileStub } {
-  const primaryFileId = stateRef.current.files.ids[0];
-  if (!primaryFileId) return {};
-
-  return {
-    file: filesRef.current.get(primaryFileId),
-    record: stateRef.current.files.byId[primaryFileId],
-  };
-}

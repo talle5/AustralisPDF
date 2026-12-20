@@ -27,13 +27,3 @@ export interface SidebarContextValue {
 export interface SidebarProviderProps {
   children: React.ReactNode;
 }
-
-export interface ButtonConfig {
-  id: string;
-  name: string;
-  icon: React.ReactNode;
-  isRound?: boolean;
-  size?: "sm" | "md" | "lg" | "xl";
-  onClick: () => void;
-  type?: "navigation" | "modal" | "action";
-}

@@ -286,7 +286,3 @@ export const useComparePagePreviews = ({
 
   return { pages, loading, totalPages, renderedPages: pages.length };
 };
-
-export type UseComparePagePreviewsReturn = ReturnType<
-  typeof useComparePagePreviews
->;

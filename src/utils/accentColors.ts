@@ -65,11 +65,3 @@ export function accentColor(
     ? `var(--accent-${hue}, ${LIGHT_HEX[hue]})`
     : LIGHT_HEX[hue];
 }
-
-/** The nth categorical accent, wrapping around the cycle. */
-export function accentCycleColor(
-  index: number,
-  options?: AccentColorOptions,
-): string {
-  return accentColor(ACCENT_CYCLE[index % ACCENT_CYCLE.length], options);
-}

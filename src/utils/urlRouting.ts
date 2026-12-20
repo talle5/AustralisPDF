@@ -103,14 +103,3 @@ export function toolRoute(
 export function editorHomeRoute(from: RouteLocation): string | null {
   return routeTarget(EDITOR_BASENAME, from);
 }
-
-/**
- * Get clean tool name for display purposes using registry
- */
-export function getToolDisplayName(
-  toolId: ToolId,
-  registry: ToolRegistry,
-): string {
-  const tool = registry[toolId];
-  return tool ? tool.name : toolId;
-}

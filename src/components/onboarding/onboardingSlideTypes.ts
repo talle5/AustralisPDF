@@ -51,15 +51,3 @@ export interface FlowStep<Id extends string, Ctx> {
   /** Included in the resolved flow only when this returns true. */
   when: (ctx: Ctx) => boolean;
 }
-
-/**
- * Resolves an ordered flow to the ids whose `when` predicate holds for `ctx`.
- * This is the one operation both flows share: "the flow is the steps that apply
- * right now, in order".
- */
-export function resolveFlowIds<Id extends string, Ctx>(
-  steps: FlowStep<Id, Ctx>[],
-  ctx: Ctx,
-): Id[] {
-  return steps.filter((step) => step.when(ctx)).map((step) => step.id);
-}

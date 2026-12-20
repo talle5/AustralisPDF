@@ -7,7 +7,6 @@
  */
 
 const pending = new Set<string>();
-const listeners = new Set<() => void>();
 
 /** Replaces the prompt queue and any holds for encrypted bytes opened in another editor. */
 export function setPendingUnlocks(fileIds: readonly string[]): void {
@@ -17,8 +16,6 @@ export function setPendingUnlocks(fileIds: readonly string[]): void {
   }
   pending.clear();
   for (const id of next) pending.add(id);
-  version += 1;
-  for (const listener of listeners) listener();
 }
 
 /** Holds new encrypted records before their first policy effect can observe them. */
@@ -32,18 +29,4 @@ export function addPendingUnlocks(fileIds: readonly string[]): void {
  */
 export function isAwaitingUnlock(fileId: string): boolean {
   return pending.has(fileId);
-}
-
-let version = 0;
-
-/** Changes whenever the set does, so a subscriber can re-run work it skipped. */
-export function pendingUnlocksVersion(): number {
-  return version;
-}
-
-export function subscribeToPendingUnlocks(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
 }

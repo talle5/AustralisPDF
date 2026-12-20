@@ -32,28 +32,6 @@ export type DateGroup =
   | "thisMonth"
   | "older";
 
-export function getDateGroup(lastModified: number | undefined): DateGroup {
-  if (!lastModified) return "older";
-  const now = new Date();
-  const today = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-  ).getTime();
-  const d = new Date(lastModified);
-  const fileDay = new Date(
-    d.getFullYear(),
-    d.getMonth(),
-    d.getDate(),
-  ).getTime();
-  const daysAgo = (today - fileDay) / 86400000;
-  if (daysAgo < 1) return "today";
-  if (daysAgo < 2) return "yesterday";
-  if (daysAgo < 7) return "thisWeek";
-  if (daysAgo < 30) return "thisMonth";
-  return "older";
-}
-
 export function formatFileDate(lastModifiedTs: number): string {
   const lastModified = lastModifiedTs ? new Date(lastModifiedTs) : new Date();
   const now = new Date();

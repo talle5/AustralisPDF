@@ -12,18 +12,8 @@
 import type { WrappedPdfiumModule } from "@embedpdf/pdfium";
 import type { ExtendedPdfiumRuntime } from "@editor/services/pdfiumService";
 
-/** FPDF_ANNOT_LINK */
-export const FPDF_ANNOT_LINK = 4;
 /** FPDF_ANNOT_WIDGET (form field) */
 export const FPDF_ANNOT_WIDGET = 20;
-/** FPDF_ANNOT_INK */
-export const FPDF_ANNOT_INK = 15;
-/** FPDF_ANNOT_LINE */
-export const FPDF_ANNOT_LINE = 3;
-/** PDFACTION_GOTO */
-export const PDFACTION_GOTO = 1;
-/** PDFACTION_URI */
-export const PDFACTION_URI = 3;
 /** FLAT_PRINT (for FPDFPage_Flatten) */
 export const FLAT_PRINT = 2;
 
@@ -272,36 +262,6 @@ export function embedJpegImageOnPage(
 
   m.FPDFPage_InsertObject(pagePtr, imageObjPtr);
   return imageObjPtr;
-}
-
-/**
- * Draw a simple light-grey rectangle as a placeholder for annotations
- * that could not be rendered.
- */
-export function drawPlaceholderRect(
-  m: WrappedPdfiumModule,
-  pagePtr: number,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-): void {
-  const pathPtr = m.FPDFPageObj_CreateNewPath(x, y);
-  if (!pathPtr) return;
-
-  m.FPDFPath_LineTo(pathPtr, x + width, y);
-  m.FPDFPath_LineTo(pathPtr, x + width, y + height);
-  m.FPDFPath_LineTo(pathPtr, x, y + height);
-  m.FPDFPath_Close(pathPtr);
-
-  m.FPDFPageObj_SetFillColor(pathPtr, 230, 230, 230, 150);
-  m.FPDFPageObj_SetStrokeColor(pathPtr, 128, 128, 128, 255);
-  m.FPDFPageObj_SetStrokeWidth(pathPtr, 1);
-
-  // fillMode 1 = alternate fill, stroke = true
-  m.FPDFPath_SetDrawMode(pathPtr, 1, true);
-
-  m.FPDFPage_InsertObject(pagePtr, pathPtr);
 }
 
 /**

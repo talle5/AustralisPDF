@@ -7,9 +7,6 @@ import type { DetachedOpenFile } from "@editor/services/pruneMissingRecentFiles"
 // records. Only the detach handler is build-specific; the open-file set the
 // prune reads is the workbench's own and is always needed.
 
-/** Test seam for the build that keeps state here; a no-op where none is kept. */
-export function __resetDetachReports(): void {}
-
 export function useDiskLinkReconcile() {
   const { fileIds } = useAllFiles();
   // Read through a ref so the returned callbacks stay stable - their consumers

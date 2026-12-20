@@ -6,15 +6,6 @@ import { downloadFileWithPolicy } from "@editor/services/exportWithPolicy";
 import { enforceExportPolicies } from "@editor/services/policyExport";
 
 /**
- * Downloads a blob as a file using browser download API
- * @param blob - The blob to download
- * @param filename - The filename for the download
- */
-export function downloadBlob(blob: Blob, filename: string): void {
-  void downloadFile({ data: blob, filename });
-}
-
-/**
  * Downloads a single file from IndexedDB storage
  * @param file - The file object with storage information
  * @throws Error if file cannot be retrieved from storage
@@ -95,46 +86,6 @@ export async function downloadFilesAsZip(
 }
 
 /**
- * Smart download function that handles single or multiple files appropriately
- * - Single file: Downloads directly
- * - Multiple files: Downloads as ZIP
- * @param files - Array of files to download
- * @param options - Download options
- */
-export async function downloadFiles(
-  files: StirlingFileStub[],
-  options: {
-    forceZip?: boolean;
-    zipFilename?: string;
-    multipleAsIndividual?: boolean;
-  } = {},
-): Promise<void> {
-  if (files.length === 0) {
-    throw new Error("No files provided for download");
-  }
-
-  if (files.length === 1 && !options.forceZip) {
-    // Single file download
-    await downloadFileFromStorage(files[0]);
-  } else if (options.multipleAsIndividual) {
-    // Multiple individual downloads
-    await downloadMultipleFiles(files);
-  } else {
-    // ZIP download (default for multiple files)
-    await downloadFilesAsZip(files, options.zipFilename);
-  }
-}
-
-/**
- * Downloads a File object directly (for files already in memory)
- * @param file - The File object to download
- * @param filename - Optional custom filename
- */
-export function downloadFileObject(file: File, filename?: string): void {
-  void downloadFileWithPolicy({ data: file, filename: filename || file.name });
-}
-
-/**
  * Downloads text content as a file
  * @param content - Text content to download
  * @param filename - Filename for the download
@@ -147,14 +98,4 @@ export function downloadTextAsFile(
 ): void {
   const blob = new Blob([content], { type: mimeType });
   void downloadFile({ data: blob, filename });
-}
-
-/**
- * Downloads JSON data as a file
- * @param data - Data to serialize and download
- * @param filename - Filename for the download
- */
-export function downloadJsonAsFile(data: unknown, filename: string): void {
-  const content = JSON.stringify(data, null, 2);
-  downloadTextAsFile(content, filename, "application/json");
 }

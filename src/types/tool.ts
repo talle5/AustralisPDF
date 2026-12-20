@@ -8,7 +8,6 @@ export type ToolCategory =
   | "utility"
   | "optimization"
   | "security";
-export type ToolDefinition = Omit<Tool, "name">;
 export type ToolStepType = "files" | "settings" | "results";
 
 export interface BaseToolProps {
@@ -41,31 +40,10 @@ export interface AutomationCapableTool {
 export type ToolComponent = React.ComponentType<BaseToolProps> &
   AutomationCapableTool;
 
-export interface ToolStepConfig {
-  type: ToolStepType;
-  title: string;
-  isVisible: boolean;
-  isCollapsed?: boolean;
-  onCollapsedClick?: () => void;
-}
-
 export interface ToolValidationResult {
   valid: boolean;
   errors?: string[];
   warnings?: string[];
-}
-
-export interface ToolResult {
-  success: boolean;
-  files?: File[];
-  error?: string;
-  downloadUrl?: string;
-  metadata?: Record<string, unknown>;
-}
-
-export interface ToolConfiguration {
-  maxFiles?: number;
-  supportedFormats?: string[];
 }
 
 export interface Tool {
@@ -81,5 +59,3 @@ export interface Tool {
   supportedFormats?: string[];
   validation?: (files: File[]) => ToolValidationResult;
 }
-
-export type ToolRegistry = Record<string, Tool>;

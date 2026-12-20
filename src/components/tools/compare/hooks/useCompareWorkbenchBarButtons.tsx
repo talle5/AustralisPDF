@@ -197,7 +197,3 @@ export const useCompareWorkbenchBarButtons = ({
     ],
   );
 };
-
-export type UseCompareWorkbenchBarButtonsReturn = ReturnType<
-  typeof useCompareWorkbenchBarButtons
->;

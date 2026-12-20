@@ -94,11 +94,3 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
       !ctx.effectiveIsAdmin && ctx.tourType !== "admin" && !ctx.isDesktopApp,
   },
 ];
-
-export function getStepById(id: OnboardingStepId): OnboardingStep | undefined {
-  return ONBOARDING_STEPS.find((step) => step.id === id);
-}
-
-export function getStepIndex(id: OnboardingStepId): number {
-  return ONBOARDING_STEPS.findIndex((step) => step.id === id);
-}

@@ -12,8 +12,6 @@ export interface MeasureScale {
   unit: string; // m, cm, mm, km, ft, in, yd, mi
 }
 
-export type MeasureScaleLike = MeasureScale;
-
 // Calibration result with full context for audit trail
 export interface CalibrationMetadata {
   pdfDistancePts: number; // PDF space distance in points
