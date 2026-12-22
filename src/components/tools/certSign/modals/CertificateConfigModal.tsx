@@ -12,7 +12,6 @@ import {
   UploadFormat,
 } from "@editor/components/tools/certSign/CertificateSelector";
 import { isAxiosError } from "axios";
-import apiClient from "@editor/services/apiClient";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
@@ -115,37 +114,14 @@ export const CertificateConfigModal: React.FC<CertificateConfigModalProps> = ({
     setCertValidation({ status: "validating" });
     const timer = setTimeout(async () => {
       try {
-        const endpoint = participantToken
-          ? "/api/v1/workflow/participant/validate-certificate"
-          : "/api/v1/security/cert-sign/validate-certificate";
-        const response = await apiClient.post<{
-          valid: boolean;
-          subjectName: string | null;
-          notAfter: string | null;
-          error: string | null;
-        }>(endpoint, validationPayload, {
-          signal: abort.signal,
-          suppressErrorToast: true,
-        });
-        if (!active) return;
-        if (response.data.valid) {
-          setValidatedPayload(validationPayload);
-          setCertValidation({
-            status: "valid",
-            subjectName: response.data.subjectName,
-            notAfter: response.data.notAfter,
-          });
-        } else {
+        if (active)
           setCertValidation({
             status: "error",
-            message:
-              response.data.error ??
-              t(
-                "certSign.collab.signRequest.certModal.certInvalidFallback",
-                "Invalid certificate",
-              ),
+            message: t(
+              "certSign.collab.signRequest.certModal.certNetworkError",
+              "Remote certificate validation is unavailable in local client-side mode.",
+            ),
           });
-        }
       } catch {
         if (active)
           setCertValidation({

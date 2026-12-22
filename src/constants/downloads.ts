@@ -1,12 +1,13 @@
-// Centralized download URLs for Stirling PDF desktop installers
+const RELEASES_URL = "https://github.com/talle5/AustralisPDF/releases";
+
 export const DOWNLOAD_URLS = {
-  WINDOWS: "https://files.stirlingpdf.com/win-installer.exe",
-  WINDOWS_ARM64: "https://files.stirlingpdf.com/win-arm64-installer.exe",
-  MAC: "https://files.stirlingpdf.com/mac-installer.dmg",
-  LINUX_DEB: "https://files.stirlingpdf.com/linux-installer.deb",
-  LINUX_RPM: "https://files.stirlingpdf.com/linux-installer.rpm",
-  LINUX_APPIMAGE: "https://files.stirlingpdf.com/linux-installer.AppImage",
-  LINUX_DOCS: "https://docs.stirlingpdf.com/Installation/Unix%20Installation/",
+  WINDOWS: RELEASES_URL,
+  WINDOWS_ARM64: RELEASES_URL,
+  MAC: RELEASES_URL,
+  LINUX_DEB: RELEASES_URL,
+  LINUX_RPM: RELEASES_URL,
+  LINUX_APPIMAGE: RELEASES_URL,
+  LINUX_DOCS: RELEASES_URL,
 } as const;
 
-export const DOWNLOAD_BASE_URL = "https://files.stirlingpdf.com/";
+export const DOWNLOAD_BASE_URL = `${RELEASES_URL}/`;

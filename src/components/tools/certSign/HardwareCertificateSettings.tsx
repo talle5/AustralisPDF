@@ -13,7 +13,6 @@ import { Button } from "@editor/ui/Button";
 import { useTranslation } from "react-i18next";
 import { CertSignParameters } from "@editor/hooks/tools/certSign/useCertSignParameters";
 import {
-  getHardwareSigningCapabilities,
   HardwareCertificateInfo,
   listPkcs11Certificates,
   listWindowsCertificates,
@@ -44,11 +43,11 @@ const HardwareCertificateSettings = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [libraries, setLibraries] = useState<Pkcs11LibraryInfo[]>([]);
+  const [libraries] = useState<Pkcs11LibraryInfo[]>([]);
   const [librarySelection, setLibrarySelection] = useState<string>("");
   const [customLibrary, setCustomLibrary] = useState<string>("");
-  const [supported, setSupported] = useState({ windows: true, pkcs11: true });
-  const [capsReady, setCapsReady] = useState(false);
+  const [supported] = useState({ windows: true, pkcs11: true });
+  const [capsReady] = useState(false);
 
   const selectKind = (kind: "WINDOWS_STORE" | "PKCS11") => {
     if (parameters.certType === kind) {
@@ -123,57 +122,6 @@ const HardwareCertificateSettings = ({
     },
     [onParameterChange, parameters.alias],
   );
-
-  // Load capabilities once: which hardware kinds are supported and the detected
-  // PKCS#11 driver libraries.
-  useEffect(() => {
-    let cancelled = false;
-    getHardwareSigningCapabilities()
-      .then((caps) => {
-        if (cancelled) {
-          return;
-        }
-        setSupported({
-          windows: caps.windowsStoreSupported,
-          pkcs11: caps.pkcs11Supported,
-        });
-        // Non-Windows (mac/Linux) has no Windows store; default the device to the USB-token path.
-        if (
-          !caps.windowsStoreSupported &&
-          parameters.certType === "WINDOWS_STORE"
-        ) {
-          onParameterChange("certType", "PKCS11");
-        }
-        setCapsReady(true);
-        setLibraries(caps.detectedLibraries);
-        // Pre-select a detected library, or the one already chosen.
-        if (parameters.pkcs11LibraryPath) {
-          const match = caps.detectedLibraries.find(
-            (l) => l.path === parameters.pkcs11LibraryPath,
-          );
-          setLibrarySelection(match ? match.path : CUSTOM_LIBRARY_VALUE);
-          if (!match) {
-            setCustomLibrary(parameters.pkcs11LibraryPath);
-          }
-        } else if (caps.detectedLibraries.length > 0) {
-          setLibrarySelection(caps.detectedLibraries[0].path);
-          onParameterChange(
-            "pkcs11LibraryPath",
-            caps.detectedLibraries[0].path,
-          );
-        }
-      })
-      .catch(() => {
-        if (cancelled) {
-          return;
-        }
-        /* capabilities are best-effort; the user can still type a path */
-        setCapsReady(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const loadWindowsCerts = useCallback(() => {
     setLoading(true);

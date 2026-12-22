@@ -9,7 +9,6 @@ import {
   type PdfAccess,
 } from "@editor/services/pdfAccessService";
 import { toolIOFor } from "@editor/types/toolIO";
-import apiClient from "@editor/services/apiClient";
 import axios, { type CancelToken } from "axios";
 import i18n from "i18next";
 
@@ -41,27 +40,13 @@ const SUPPORTED_ENDPOINTS = new Set([
 ]);
 
 async function requestWorkingPdf(
-  endpoint: string,
-  form: FormData,
+  _endpoint: string,
+  _form: FormData,
   message: string,
-  cancelToken?: CancelToken,
-  signal?: AbortSignal,
+  _cancelToken?: CancelToken,
+  _signal?: AbortSignal,
 ): Promise<Blob> {
-  try {
-    const response = await apiClient.post<Blob>(endpoint, form, {
-      responseType: "blob",
-      suppressErrorToast: true,
-      cancelToken,
-      signal,
-    });
-    return response.data;
-  } catch (error) {
-    // Axios errors carry the password-bearing request form into tool logs and failure history.
-    const sanitized = axios.isCancel(error)
-      ? new axios.CanceledError("Operation cancelled")
-      : new Error(message);
-    throw sanitized;
-  }
+  throw new Error(message);
 }
 
 const SIGNATURE_ENDPOINTS = new Set([

@@ -1,6 +1,5 @@
 import { useCallback, useRef } from "react";
 import axios, { type CancelTokenSource } from "axios"; // Real axios for static methods (CancelToken, isCancel)
-import apiClient from "@editor/services/apiClient"; // Our configured instance
 import {
   processResponse,
   ResponseHandler,
@@ -113,7 +112,11 @@ export const useToolApiCalls = <TParams = void>() => {
           );
           const formData = config.buildFormData(params, workingFile);
           console.debug("[processFiles] POST", { endpoint, name: file.name });
-          const response =
+          const response: {
+            data: Blob;
+            status: number;
+            headers: Record<string, unknown> | undefined;
+          } =
             endpoint === "/api/v1/security/add-password" ||
             endpoint === "/api/v1/security/remove-password"
               ? {
@@ -126,11 +129,11 @@ export const useToolApiCalls = <TParams = void>() => {
                   status: 200,
                   headers: undefined,
                 }
-              : await apiClient.post(endpoint, formData, {
-                  responseType: "blob",
-                  cancelToken: cancellation.token,
-                  signal: sourceLifetime,
-                });
+              : await Promise.reject(
+                  new Error(
+                    `Operation "${endpoint}" is not yet available in local client-side mode.`,
+                  ),
+                );
           console.debug("[processFiles] Response OK", {
             name: file.name,
             status: response.status,

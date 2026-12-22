@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import apiClient from "@editor/services/apiClient";
 import { ensureBackendReady } from "@editor/services/backendReadinessGuard";
 import { assertFilesNotBlocked } from "@editor/services/policyFileGuard";
 import { useEndpointEnabled } from "@editor/hooks/useEndpointConfig";
@@ -8,14 +7,10 @@ import { usePdfAccess } from "@editor/hooks/usePdfAccess";
 import { useCreditCheck } from "@editor/hooks/useCreditCheck";
 import { useToolResources } from "@editor/hooks/tools/shared/useToolResources";
 import {
-  buildOCRFormData,
   ocrOperationConfig,
-  ocrResponseHandler,
 } from "@editor/hooks/tools/ocr/useOCROperation";
 import { defaultParameters } from "@editor/hooks/tools/ocr/useOCRParameters";
-import { getAutoOcrLanguage } from "@editor/utils/languageMapping";
 import { extractErrorMessage } from "@editor/utils/toolErrorHandler";
-import { exportToBlob } from "@editor/tools/pdfTextEditor/util/exportPdf";
 import {
   assertEditorOcrAllowed,
   getEditorOcrBlockedReason,
@@ -113,57 +108,12 @@ export function useEditorOcr({
         );
       }
       if (!isCurrent()) return;
-      const { data } = await apiClient.get<{ languages: string[] }>(
-        "/api/v1/ui-data/ocr-pdf",
-        { signal: request.signal },
-      );
-      if (!isCurrent()) return;
-      const available = data.languages.filter((language) => language !== "osd");
-      const language =
-        getAutoOcrLanguage(i18n.language).find((candidate) =>
-          available.includes(candidate),
-        ) ?? (available.includes("eng") ? "eng" : available[0]);
-      if (!language)
-        throw new Error(
-          t(
-            "pdfTextEditor.inspector.ocrNoLanguages",
-            "No OCR languages are installed on the server.",
-          ),
-        );
-      const blob = await exportToBlob(doc);
-      if (!isCurrent()) return;
-      const input = new File([blob], fileName ?? "edited.pdf", {
-        type: "application/pdf",
-      });
-      assertFilesNotBlocked([fileId ?? undefined]);
-      assertEditorOcrAllowed(doc, fileId, t);
-      const response = await apiClient.post<Blob>(
-        OCR_ENDPOINT,
-        buildOCRFormData(
-          { ...defaultParameters, languages: [language] },
-          input,
+      throw new Error(
+        t(
+          "pdfTextEditor.inspector.ocrUnavailable",
+          "OCR is not yet available in local client-side mode.",
         ),
-        { responseType: "blob", timeout: 0, signal: request.signal },
       );
-      if (!isCurrent()) return;
-      const outputs = await ocrResponseHandler(
-        response.data,
-        [input],
-        extractZipFiles,
-      );
-      if (!isCurrent()) return;
-      const pdfs = outputs.filter((file) => file.type === "application/pdf");
-      if (pdfs.length !== 1 || pdfs[0].size === 0) {
-        throw new Error(
-          t(
-            "pdfTextEditor.inspector.ocrInvalidResult",
-            "OCR did not return a PDF. Please try again.",
-          ),
-        );
-      }
-      assertFilesNotBlocked([fileId ?? undefined]);
-      assertEditorOcrAllowed(doc, fileId, t);
-      await onComplete(pdfs[0], isCurrent);
     } catch (error) {
       if (isSameDocument()) store.setError(extractErrorMessage(error));
     } finally {

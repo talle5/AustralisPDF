@@ -13,7 +13,6 @@ import { Button } from "@editor/ui/Button";
 import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
 
-import apiClient from "@editor/services/apiClient";
 import { absoluteWithBasePath } from "@editor/constants/app";
 import { alert } from "@editor/components/toast";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
@@ -83,16 +82,10 @@ const ShareFileModal: React.FC<ShareFileModalProps> = ({
   }, [config?.frontendUrl, shareToken]);
 
   const createShareLink = useCallback(
-    async (storedFileId: number) => {
-      const response = await apiClient.post(
-        `/api/v1/storage/files/${storedFileId}/shares/links`,
-        {
-          accessRole: shareRole,
-        },
-      );
-      return response.data as { token?: string };
+    async (_storedFileId: number): Promise<{ token?: string }> => {
+      throw new Error("Share links are unavailable in local client-side mode.");
     },
-    [shareRole],
+    [],
   );
 
   const handleGenerateLink = useCallback(async () => {

@@ -1,27 +1,22 @@
-import apiClient from "@editor/services/apiClient";
 import { getSimulatedAppConfig } from "@editor/testing/serverExperienceSimulations";
 import type { AppConfig } from "@editor/types/appConfig";
 import type { EndpointAvailabilityDetails } from "@editor/types/endpointAvailability";
 
-/** Unauthenticated and unreachable both mean "assume login is on". */
-export const DEFAULT_APP_CONFIG: AppConfig = { enableLogin: true };
+/** Local client-side default configuration (no external backend). */
+export const DEFAULT_APP_CONFIG: AppConfig = {
+  enableLogin: false,
+  storageEnabled: false,
+  storageSharingEnabled: false,
+  storageShareLinksEnabled: false,
+  storageGroupSigningEnabled: false,
+  enableAnalytics: false,
+  enableScarf: false,
+};
 
 export async function fetchAppConfig(): Promise<AppConfig> {
   const simulated = getSimulatedAppConfig();
   if (simulated) return simulated;
-
-  try {
-    const response = await apiClient.get<AppConfig>(
-      "/api/v1/config/app-config",
-      { suppressErrorToast: true, skipAuthRedirect: true },
-    );
-    return response.data;
-  } catch (error) {
-    // 401 is an answer, not a failure: the app runs unauthenticated.
-    if ((error as { response?: { status?: number } })?.response?.status === 401)
-      return DEFAULT_APP_CONFIG;
-    throw error;
-  }
+  return DEFAULT_APP_CONFIG;
 }
 
 export type EndpointAvailabilityMap = Record<
@@ -29,28 +24,12 @@ export type EndpointAvailabilityMap = Record<
   EndpointAvailabilityDetails
 >;
 
-/**
- * Fires on app load before auth settles, so a 401 must not trigger the global
- * login redirect. Callers treat a failure as "assume enabled".
- */
 export async function fetchEndpointsAvailability(): Promise<EndpointAvailabilityMap> {
-  const response = await apiClient.get<EndpointAvailabilityMap>(
-    "/api/v1/config/endpoints-availability",
-    { suppressErrorToast: true, skipAuthRedirect: true },
-  );
-  return Object.fromEntries(
-    Object.entries(response.data).map(([name, detail]) => [
-      name,
-      { enabled: detail?.enabled ?? true, reason: detail?.reason ?? null },
-    ]),
-  );
+  return {};
 }
 
-export async function fetchEndpointEnabled(endpoint: string): Promise<boolean> {
-  const response = await apiClient.get<boolean>(
-    `/api/v1/config/endpoint-enabled?endpoint=${encodeURIComponent(endpoint)}`,
-  );
-  return response.data;
+export async function fetchEndpointEnabled(_endpoint: string): Promise<boolean> {
+  return true;
 }
 
 export interface FooterInfo {
@@ -62,24 +41,10 @@ export interface FooterInfo {
   impressum?: string;
 }
 
-/** Public — no authentication required. */
 export async function fetchFooterInfo(): Promise<FooterInfo> {
-  try {
-    const response = await apiClient.get<FooterInfo>(
-      "/api/v1/ui-data/footer-info",
-      { suppressErrorToast: true },
-    );
-    return response.data;
-  } catch (error) {
-    // Toasts are suppressed here, so the failure would otherwise be silent.
-    console.error("[api/config] footer-info failed:", error);
-    throw error;
-  }
+  return { analyticsEnabled: false };
 }
 
-export async function fetchGroupEnabled(group: string): Promise<boolean> {
-  const response = await apiClient.get<boolean>(
-    `/api/v1/config/group-enabled?group=${encodeURIComponent(group)}`,
-  );
-  return response.data;
+export async function fetchGroupEnabled(_group: string): Promise<boolean> {
+  return true;
 }

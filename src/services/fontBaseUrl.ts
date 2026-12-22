@@ -20,8 +20,7 @@ export function getFontBaseUrl(): string {
     // No origin to resolve against; a root-relative path is still usable.
     return `${apiBase.startsWith("/") ? apiBase : `/${apiBase}`}/fonts`;
   }
-  // Resolve against the origin so a slashless base ("api") stays a path under
-  // the host instead of gluing onto the hostname ("https://hostapi").
+  // Resolve against the origin so a slashless base stays a path under the host.
   const resolved = new URL(apiBase, `${window.location.origin}/`);
   return `${resolved.origin}${resolved.pathname.replace(/\/$/, "")}/fonts`;
 }

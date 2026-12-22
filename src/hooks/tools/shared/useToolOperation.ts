@@ -1,5 +1,4 @@
 import { useCallback, useRef, useEffect, useContext } from "react";
-import apiClient from "@editor/services/apiClient";
 import {
   assertFilesNotBlocked,
   policySourceIds,
@@ -43,7 +42,6 @@ import { stashRetryPayload } from "@editor/services/notificationRetry";
 import { refreshNotificationsNow } from "@editor/hooks/useNotifications";
 import { useResolutionContinuation } from "@editor/hooks/tools/shared/useResolutionContinuation";
 import { useNotificationsAvailable } from "@editor/components/notifications/useNotificationsAvailable";
-import { zipFileService } from "@editor/services/zipFileService";
 import { getFilenameWithoutExtension } from "@editor/utils/fileUtils";
 import {
   createChildStub,
@@ -426,7 +424,6 @@ export const useToolOperation = <TParams>(
           case ToolType.multiFile: {
             // Multi-file processing - single API call with all files
             actions.setStatus("Processing files...");
-            const formData = config.buildFormData(params, filesForAPI);
             const endpoint =
               typeof config.endpoint === "function"
                 ? config.endpoint(params)
@@ -437,43 +434,9 @@ export const useToolOperation = <TParams>(
               );
             }
 
-            const response = await apiClient.post(endpoint, formData, {
-              responseType: "blob",
-            });
-
-            const responseBlob: Blob = response.data;
-            const contentTypeHeader = response.headers?.["content-type"];
-
-            if (config.responseHandler) {
-              processedFiles = await config.responseHandler(
-                responseBlob,
-                filesForAPI,
-              );
-            } else if (
-              await zipFileService.isZipResponse(
-                responseBlob,
-                typeof contentTypeHeader === "string"
-                  ? contentTypeHeader
-                  : undefined,
-              )
-            ) {
-              processedFiles = await extractZipFiles(responseBlob);
-            } else {
-              const filename = `${config.filePrefix}${filesForAPI[0]?.name || "document.pdf"}`;
-              processedFiles = [
-                new File([responseBlob], filename, { type: "application/pdf" }),
-              ];
-            }
-
-            if (processedFiles.length === 0) {
-              throw new Error(
-                "The server processed the request but returned no files.",
-              );
-            }
-
-            // Assume all inputs succeeded together unless server provided an error earlier
-            successSourceIds = validFiles.map((f) => f.fileId);
-            break;
+            throw new Error(
+              `Operation "${endpoint}" is not yet available in local client-side mode.`,
+            );
           }
 
           case ToolType.custom: {

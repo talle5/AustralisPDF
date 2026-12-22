@@ -15,7 +15,7 @@ import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
 import { useFileContext } from "@editor/contexts/FileContext";
 import { isStirlingFile } from "@editor/types/fileContext";
 import { createStirlingFilesAndStubs } from "@editor/services/fileStubHelpers";
-import apiClient from "@editor/services/apiClient";
+import { invokeFiles } from "@app/brain/pdf-cpu";
 import { assertSignedPdfsEditable } from "@editor/services/pdfSessionUnlock";
 import { openExternalTab } from "@editor/platform/openExternalTab";
 import { getExternalHref } from "@editor/utils/externalUrl";
@@ -413,20 +413,13 @@ export const BookmarkSidebar = ({
         { title, pageNumber: newBookmarkPage, children: [] },
       ];
 
-      const formData = new FormData();
-      formData.append("fileInput", file);
-      formData.append("replaceExisting", "true");
-      formData.append("bookmarkData", JSON.stringify(bookmarkData));
-
-      const response = await apiClient.post(
-        "/api/v1/general/edit-table-of-contents",
-        formData,
-        { responseType: "blob" },
-      );
-
-      const newFile = new File([response.data as Blob], file.name, {
-        type: "application/pdf",
+      const [newFile] = await invokeFiles("addBookmarks", [file], {
+        replaceExisting: true,
+        bookmarkData: JSON.stringify(bookmarkData),
       });
+      if (!newFile) {
+        throw new Error("Failed to save bookmarks locally.");
+      }
       const { stirlingFiles, stubs } = await createStirlingFilesAndStubs(
         [newFile],
         parentStub,

@@ -22,11 +22,9 @@ import {
   type DocumentCorners,
 } from "@editor/utils/documentDetection";
 import { warpPerspective } from "@editor/utils/perspectiveWarp";
-import apiClient from "@editor/services/apiClient";
 import { fitThumbs, THUMB_GAP } from "@editor/utils/mobileScannerThumbs";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
-const API_BASE = (apiClient.defaults.baseURL ?? "").replace(/\/+$/, "");
 
 const FLUID = {
   logo: "clamp(20px, 3.4dvh, 28px)",
@@ -184,44 +182,13 @@ export default function MobileScannerPage() {
         return;
       }
 
-      try {
-        const response = await fetch(
-          `${API_BASE}/api/v1/mobile-scanner/validate-session/${sessionId}`,
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.valid) {
-            setSessionValid(true);
-            setSessionError(null);
-          } else {
-            setSessionValid(false);
-            setSessionError(
-              t(
-                "mobileScanner.sessionExpired",
-                "This session has expired. Please refresh and try again.",
-              ),
-            );
-          }
-        } else {
-          setSessionValid(false);
-          setSessionError(
-            t(
-              "mobileScanner.sessionNotFound",
-              "Session not found. Please refresh and try again.",
-            ),
-          );
-        }
-      } catch (err) {
-        console.error("Failed to validate session:", err);
-        setSessionValid(false);
-        setSessionError(
-          t(
-            "mobileScanner.sessionValidationError",
-            "Unable to verify session. Please try again.",
-          ),
-        );
-      }
+      setSessionValid(false);
+      setSessionError(
+        t(
+          "mobileScanner.unavailable",
+          "Mobile scanner sessions require a server and are unavailable in local client-side mode.",
+        ),
+      );
     };
 
     validateSession();
@@ -721,22 +688,9 @@ export default function MobileScannerPage() {
         formData.append("files", file);
       });
 
-      const uploadResponse = await fetch(
-        `${API_BASE}/api/v1/mobile-scanner/upload/${sessionId}`,
-        {
-          method: "POST",
-          body: formData,
-        },
+      throw new Error(
+        "Mobile scanner upload is unavailable in local client-side mode.",
       );
-
-      if (!uploadResponse.ok) {
-        throw new Error("Upload failed");
-      }
-
-      setUploadProgress(100);
-      setImages([]);
-      setSelectedIndex(null);
-      setUploadSuccess(true);
     } catch (err) {
       console.error("Upload failed:", err);
       setUploadError(

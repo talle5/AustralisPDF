@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import apiClient from "@editor/services/apiClient";
 import type { ToolOperationHook } from "@editor/hooks/tools/shared/useToolOperation";
 import type { StirlingFile } from "@editor/types/fileContext";
 import { extractErrorMessage } from "@editor/utils/toolErrorHandler";
@@ -64,37 +63,9 @@ export const useShowJSOperation = (): ShowJSOperationHook => {
       setDownloadFilename("");
 
       try {
-        const file = selectedFiles[0];
-        const formData = new FormData();
-        formData.append("fileInput", file);
-
-        const response = await apiClient.post(
-          "/api/v1/misc/show-javascript",
-          formData,
-          {
-            responseType: "text",
-          },
+        throw new Error(
+          "Show JavaScript is not yet available in local client-side mode.",
         );
-
-        const text: string =
-          typeof response.data === "string" ? response.data : "";
-        setScriptText(text);
-
-        // Optional: prepare a downloadable file
-        const outFile = new File(
-          [text],
-          (file.name?.replace(/\.[^.]+$/, "") || "extracted") + ".js",
-          {
-            type: "application/javascript",
-          },
-        );
-        setFiles([outFile]);
-        const blobUrl = URL.createObjectURL(outFile);
-        previousUrl.current = blobUrl;
-        setDownloadUrl(blobUrl);
-        setDownloadFilename(outFile.name);
-
-        setStatus(t("showJS.done", "JavaScript extracted"));
       } catch (error: unknown) {
         setErrorMessage(extractErrorMessage(error));
         setStatus("");

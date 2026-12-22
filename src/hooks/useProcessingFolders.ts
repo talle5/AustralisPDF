@@ -91,8 +91,7 @@ const INERT: ProcessingFoldersApi = {
 };
 
 /**
- * Processing folders, whatever kind of folder they watch. Inert in core; the proprietary
- * build shadows this with an implementation backed by `/api/v1/processing-folders`.
+ * Processing folders are inactive in local client-side mode.
  */
 export function useProcessingFolders(): ProcessingFoldersApi {
   return INERT;

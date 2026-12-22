@@ -1,8 +1,3 @@
-import apiClient from "@editor/services/apiClient";
-
-// Derived server-side from whatever produces them, so this client knows nothing about failures.
-const NOTIFICATIONS_PATH = "/api/v1/notifications";
-
 export type NotificationSource = "FAILURE";
 
 export type NotificationSeverity = "ERROR" | "WARNING" | "INFO";
@@ -65,35 +60,15 @@ export interface AppNotification {
   actions: NotificationActionOffer[];
 }
 
-interface NotificationsResponse {
-  notifications: AppNotification[];
-  viewerReviewsTeam: boolean;
-  viewerKey: string;
-}
-
 export interface FetchedNotifications {
   notifications: AppNotification[];
-  /** A reviewer keeps rows whose document this browser does not hold; a member does not. */
   viewerReviewsTeam: boolean;
-  /** Opaque id for the viewer, for scoping read state. Null means the server did not say. */
   viewerKey: string | null;
 }
 
-/** Newest first. Empty rather than throwing, and defaulting to the least hiding. */
+/** Local client-side mode has no remote notification queue. */
 export async function fetchNotifications(
-  limit = 20,
+  _limit = 20,
 ): Promise<FetchedNotifications> {
-  try {
-    const response = await apiClient.get<NotificationsResponse>(
-      `${NOTIFICATIONS_PATH}?limit=${limit}`,
-      { suppressErrorToast: true },
-    );
-    return {
-      notifications: response?.data?.notifications ?? [],
-      viewerReviewsTeam: response?.data?.viewerReviewsTeam ?? true,
-      viewerKey: response?.data?.viewerKey || null,
-    };
-  } catch {
-    return { notifications: [], viewerReviewsTeam: true, viewerKey: null };
-  }
+  return { notifications: [], viewerReviewsTeam: false, viewerKey: null };
 }

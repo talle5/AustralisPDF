@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Stack, Text, Select, Alert, Checkbox, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import apiClient from "@editor/services/apiClient";
 import { Button } from "@editor/ui/Button";
 import { ConvertParameters } from "@editor/hooks/tools/convert/useConvertParameters";
 import { usePdfSignatureDetection } from "@editor/hooks/usePdfSignatureDetection";
@@ -95,13 +94,12 @@ const ConvertToPdfUaSettings = ({
     setIsScanning(true);
     setScanError(null);
     try {
-      const formData = new FormData();
-      formData.append("fileInput", file);
-      formData.append("profile", parameters.pdfUaOptions.profile);
-      const { data } = await apiClient.post<{
-        figuresNeedingDescription?: FigureNeedingDescription[];
-      }>("/api/v1/security/accessibility-report", formData);
-      setFigures(data.figuresNeedingDescription ?? []);
+      setScanError(
+        t(
+          "convert.pdfUaAltTextScanFailed",
+          "The images could not be listed. Convert anyway and the response reports what is missing.",
+        ),
+      );
     } catch {
       setScanError(
         t(

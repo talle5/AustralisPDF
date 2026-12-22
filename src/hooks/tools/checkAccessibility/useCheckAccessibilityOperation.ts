@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import apiClient from "@editor/services/apiClient";
 import { ToolOperationHook } from "@editor/hooks/tools/shared/useToolOperation";
 import type { StirlingFile } from "@editor/types/fileContext";
 import { extractErrorMessage } from "@editor/utils/toolErrorHandler";
 import type {
-  AccessibilityReport,
   AccessibilityReportEntry,
 } from "@editor/types/checkAccessibility";
 import type { CheckAccessibilityParameters } from "@editor/hooks/tools/checkAccessibility/useCheckAccessibilityParameters";
@@ -90,19 +88,9 @@ export const useCheckAccessibilityOperation =
             formData.append("fileInput", file);
             formData.append("profile", params.profile);
             try {
-              const { data } = await apiClient.post<AccessibilityReport>(
-                "/api/v1/security/accessibility-report",
-                formData,
-                { signal: abort.signal },
+              throw new Error(
+                "Accessibility check is not yet available in local client-side mode.",
               );
-              // A report the validator could not produce describes the failure, not the file,
-              // so scoring it would grade a document nothing has checked.
-              collected.push({
-                fileId: file.fileId,
-                fileName: file.name,
-                report: data.validationError ? null : data,
-                error: data.validationError ?? null,
-              });
             } catch (error) {
               collected.push({
                 fileId: file.fileId,

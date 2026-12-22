@@ -94,8 +94,7 @@ import {
 } from "@editor/services/pendingUnlocks";
 import { handlePasswordError } from "@editor/utils/toolErrorHandler";
 import { SignedPdfEditsBlockedError } from "@editor/services/pdfSessionUnlock";
-import apiClient from "@editor/services/apiClient";
-import { buildRemovePasswordFormData } from "@editor/hooks/tools/removePassword/buildRemovePasswordFormData";
+import { invokeFiles } from "@app/brain/pdf-cpu";
 import { combineAbortSignals } from "@editor/utils/combineAbortSignals";
 
 // Inner provider component that has access to IndexedDB
@@ -907,22 +906,21 @@ function FileContextInner({
             "The selected file is no longer available.",
           ),
         );
-      const form = buildRemovePasswordFormData(
-        { password: access.password },
-        file,
-      );
-      form.set("removeAll", "true");
-      const response = await apiClient.post<Blob>(
-        "/api/v1/security/remove-password",
-        form,
-        {
-          responseType: "blob",
-          suppressErrorToast: true,
-        },
-      );
+      const [decrypted] = await invokeFiles("removePassword", [file], {
+        password: access.password,
+        removeAll: true,
+      });
+      if (!decrypted) {
+        throw new Error(
+          t(
+            "encryptedPdfUnlock.securityChangeFailed",
+            "Unable to change protection. Check the permissions password and the new security settings.",
+          ),
+        );
+      }
       if (filesRef.current.get(fileId) !== file) return;
       const copy = new File(
-        [response.data],
+        [decrypted],
         `${file.name.replace(/\.pdf$/i, "")}_unprotected.pdf`,
         {
           type: "application/pdf",
@@ -979,24 +977,21 @@ function FileContextInner({
           ),
         );
       }
-      const form = buildRemovePasswordFormData(
-        { password: openingPasswordToRemove ?? unlockPassword },
-        file,
-      );
-      // Authentication retains the owner password; ownerPassword would select it for removal.
-      form.set("sourcePassword", access.password);
-      const response = await apiClient.post<Blob>(
-        "/api/v1/security/remove-password",
-        form,
-        {
-          responseType: "blob",
-          suppressErrorToast: true,
-          signal,
-        },
-      );
+      const [decrypted] = await invokeFiles("removePassword", [file], {
+        password: openingPasswordToRemove ?? unlockPassword,
+        sourcePassword: access.password,
+      });
+      if (!decrypted) {
+        throw new Error(
+          t(
+            "removePassword.error.failed",
+            "An error occurred while removing the password from the PDF.",
+          ),
+        );
+      }
       if (filesRef.current.get(fileId) !== file) return;
       const copy = new File(
-        [response.data],
+        [decrypted],
         `${file.name.replace(/\.pdf$/i, "")}_password_removed.pdf`,
         {
           type: "application/pdf",

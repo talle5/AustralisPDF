@@ -1,4 +1,3 @@
-import apiClient from "@editor/services/apiClient";
 import { ToolRegistry } from "@editor/data/toolsTaxonomy";
 import { ToolId } from "@editor/types/toolId";
 import { AUTOMATION_CONSTANTS } from "@editor/constants/automation";
@@ -59,21 +58,13 @@ export const processMultiFileResponse = async (
  */
 const executeApiRequest = async (
   endpoint: string,
-  formData: FormData,
-  files: File[],
-  filePrefix: string,
-  preserveBackendFilename?: boolean,
+  _formData: FormData,
+  _files: File[],
+  _filePrefix: string,
+  _preserveBackendFilename?: boolean,
 ): Promise<File[]> => {
-  const response = await apiClient.post(endpoint, formData, {
-    responseType: "blob",
-  });
-
-  return await processMultiFileResponse(
-    response.data,
-    response.headers,
-    files,
-    filePrefix,
-    preserveBackendFilename,
+  throw new Error(
+    `Operation "${endpoint}" is not yet available in local client-side mode.`,
   );
 };
 

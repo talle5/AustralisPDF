@@ -12,7 +12,6 @@ import {
   Progress,
   Alert,
   Divider,
-  Anchor,
 } from "@mantine/core";
 import { Button } from "@editor/ui/Button";
 import { ActionIcon } from "@editor/ui/ActionIcon";
@@ -63,10 +62,6 @@ export interface DesktopInstallCanInstall {
   canInstall: boolean;
   reason: string | null;
 }
-
-/** Docs URL referenced from the blocked alert. */
-const WINDOWS_INSTALL_DOCS_URL =
-  "https://docs.stirlingpdf.com/Installation/Windows%20Installation/#automated-installation-msi-installer";
 
 interface UpdateModalProps {
   opened: boolean;
@@ -345,21 +340,7 @@ function InstallBlockedAlert({ show }: { show: boolean }) {
         {t(
           "desktopUpdate.blocked.message",
           "AustralisPDF does not have permission to update itself on this machine.",
-        )}{" "}
-        <Anchor
-          href={WINDOWS_INSTALL_DOCS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={handleExternalLink(WINDOWS_INSTALL_DOCS_URL)}
-          // Sits inside a sentence, so the accent alone does not
-          // separate it from the surrounding copy.
-          underline="always"
-        >
-          {t(
-            "desktopUpdate.blocked.docsLink",
-            "View installation documentation",
-          )}
-        </Anchor>
+        )}
       </Text>
     </Alert>
   );

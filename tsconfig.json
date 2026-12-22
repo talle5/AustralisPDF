@@ -5,6 +5,15 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
+      "@editor/tests/failOnConsole": [
+        "./src/testing/failOnConsole.ts"
+      ],
+      "@tests/failOnConsole": [
+        "./src/testing/failOnConsole.ts"
+      ],
+      "@editor/tests/*": [
+        "./tests/e2e/*"
+      ],
       "@app/*": [
         "./src/*"
       ],

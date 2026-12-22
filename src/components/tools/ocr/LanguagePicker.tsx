@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Text, Loader } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import {
-  getAutoOcrLanguage,
-  getBrowserLanguagesForOcr,
-  getOcrDisplayName,
-} from "@editor/utils/languageMapping";
-import apiClient from "@editor/services/apiClient";
+import { getAutoOcrLanguage } from "@editor/utils/languageMapping";
 import DropdownListWithFooter, {
   DropdownItem,
 } from "@editor/components/shared/DropdownListWithFooter";
@@ -27,7 +22,7 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({
   placeholder,
   disabled = false,
   label,
-  languagesEndpoint = "/api/v1/ui-data/ocr-pdf",
+  languagesEndpoint: _languagesEndpoint = "",
   autoFillFromBrowserLanguage = true,
 }) => {
   const { t, i18n } = useTranslation();
@@ -43,57 +38,12 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({
     // Fetch available languages from backend
     const fetchLanguages = async () => {
       try {
-        const { data } = await apiClient.get<{ languages: string[] }>(
-          languagesEndpoint,
-        );
         if (cancelled) {
           return;
         }
-
-        const displayNames =
-          typeof Intl.DisplayNames !== "undefined"
-            ? new Intl.DisplayNames([i18n.language], { type: "language" })
-            : null;
-
-        const languageOptions = [...new Set(data.languages)]
-          .map((lang) => {
-            const displayName = getOcrDisplayName(lang);
-            const browserLanguageCodes = getBrowserLanguagesForOcr(lang);
-
-            const langKey = `lang.${lang}`;
-            const translatedFromKey = t(langKey);
-            const hasKeyTranslation = translatedFromKey !== langKey;
-
-            const intlTranslatedName = displayNames
-              ? browserLanguageCodes
-                  .map((code) => displayNames.of(code))
-                  .find((name): name is string => Boolean(name))
-              : null;
-
-            const translatedName =
-              (hasKeyTranslation ? translatedFromKey : null) ||
-              intlTranslatedName ||
-              t(`ocr.languages.${lang}`, displayName);
-
-            return {
-              value: lang,
-              name: translatedName,
-              label: translatedName,
-            };
-          })
-          .sort((a, b) => a.name.localeCompare(b.name, i18n.language));
-
-        setAvailableLanguages(languageOptions);
-      } catch (error) {
-        if (cancelled) {
-          return;
-        }
-        console.error("[LanguagePicker] Fetch failed with error:", error);
-        console.error("[LanguagePicker] Error details:", {
-          name: error instanceof Error ? error.name : "Unknown",
-          message: error instanceof Error ? error.message : String(error),
-          stack: error instanceof Error ? error.stack : undefined,
-        });
+        setAvailableLanguages([]);
+      } catch {
+        // Offline client-side mode has no OCR language endpoint.
       } finally {
         if (!cancelled) {
           setIsLoadingLanguages(false);
@@ -105,7 +55,7 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [languagesEndpoint, i18n.language, t]);
+  }, [i18n.language, t]);
 
   // Auto-fill OCR language based on browser language when languages are loaded
   useEffect(() => {
@@ -163,23 +113,7 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({
             "Looking for additional languages?",
           )}
         </Text>
-        <Text
-          size="xs"
-          style={{
-            color: "var(--c-accent-text)",
-            cursor: "pointer",
-            textDecoration: "underline",
-            textAlign: "center",
-          }}
-          onClick={() =>
-            window.open(
-              "https://docs.stirlingpdf.com/Configuration/OCR",
-              "_blank",
-            )
-          }
-        >
-          {t("ocr.languagePicker.viewSetupGuide", "View setup guide →")}
-        </Text>
+
       </div>
     </>
   );

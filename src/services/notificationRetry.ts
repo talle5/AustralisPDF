@@ -1,10 +1,8 @@
-import apiClient from "@editor/services/apiClient";
 import { fileStorage } from "@editor/services/fileStorage";
 import {
   indexedDBManager,
   type DatabaseConfig,
 } from "@editor/services/indexedDBManager";
-import { zipFileService } from "@editor/services/zipFileService";
 import {
   REMOVE_PASSWORD_ENDPOINT,
   REPAIR_ENDPOINT,
@@ -343,94 +341,21 @@ async function postDocuments(
 
 /** The one place any of this reaches the network, so a password has a single path out. */
 async function postFiles(
-  endpoint: string,
-  params: Record<string, unknown>,
-  files: File[],
-  password: string | null,
+  _endpoint: string,
+  _params: Record<string, unknown>,
+  _files: File[],
+  _password: string | null,
 ): Promise<RetryOutcome> {
-  try {
-    const formData = toFormData(params, files);
-    if (password !== null) formData.append("password", password);
-    const response = await apiClient.post<Blob>(endpoint, formData, {
-      responseType: "blob",
-    });
-    return {
-      ok: true,
-      files: await asOutputFiles(
-        response.data,
-        filenameOf(response.headers, files[0].name),
-      ),
-    };
-  } catch (error) {
-    const said = await serverFailureOf(error);
-    return { ok: false, reason: "serverMessage", ...said };
-  }
-}
-
-/** A multi-output run answers with a ZIP, which must not land in the workbench as one PDF. */
-async function asOutputFiles(
-  blob: Blob,
-  filename: string,
-): Promise<RetryOutputFile[]> {
-  if (await zipFileService.isZipResponse(blob)) {
-    const extracted = await zipFileService.extractPdfFiles(
-      new File([blob], filename),
-    );
-    if (extracted.success && extracted.extractedFiles.length > 0) {
-      return extracted.extractedFiles.map((file) => ({
-        blob: file,
-        filename: file.name,
-      }));
-    }
-  }
-  return [{ blob, filename }];
-}
-
-/** Falls back to the input's name, so an unnamed blob is not adopted as "blob". */
-function filenameOf(headers: unknown, fallback: string): string {
-  const disposition = (headers as Record<string, unknown> | undefined)?.[
-    "content-disposition"
-  ];
-  if (typeof disposition !== "string") return fallback;
-
-  // filename* (RFC 5987) wins over plain filename: that is how a non-ASCII name arrives.
-  const encoded = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(disposition)?.[1];
-  const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
-  const name = encoded ?? plain;
-  if (!name) return fallback;
-
-  try {
-    return decodeURIComponent(name.trim().replace(/^"|"$/g, "")) || fallback;
-  } catch {
-    // A malformed escape is not worth failing an otherwise successful retry over.
-    return name.trim().replace(/^"|"$/g, "") || fallback;
-  }
+  return {
+    ok: false,
+    reason: "serverMessage",
+    message: "Server retry is unavailable in local client-side mode.",
+    errorCode: null,
+  };
 }
 
 function isUsableId(fileId: string | null | undefined): fileId is string {
   return typeof fileId === "string" && fileId.trim() !== "";
-}
-
-/** Not `objectToFormData`: that is typed to the generated union and throws on a stashed record. */
-function toFormData(params: Record<string, unknown>, files: File[]): FormData {
-  const formData = new FormData();
-
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null) continue;
-    if (Array.isArray(value)) {
-      for (const item of value) formData.append(key, asField(item));
-    } else {
-      formData.append(key, asField(value));
-    }
-  }
-
-  for (const file of files) formData.append("fileInput", file);
-
-  return formData;
-}
-
-function asField(value: unknown): string {
-  return typeof value === "object" ? JSON.stringify(value) : `${value}`;
 }
 
 /** Far above any real tool's nesting; exists so a cyclic object cannot exhaust the stack. */
@@ -473,62 +398,6 @@ function prunedBelow(value: unknown, depth: number): unknown {
     kept[key] = prunedBelow(nested, depth + 1);
   }
   return kept;
-}
-
-/**
- * What the server said and why, or nulls when it said nothing usable. Never carries the password.
- * These calls ask for a blob, so an error body arrives as one and has to be read to be understood.
- */
-async function serverFailureOf(
-  error: unknown,
-): Promise<{ message: string | null; errorCode: string | null }> {
-  const body = (error as { response?: { data?: unknown } })?.response?.data;
-
-  const text = body instanceof Blob ? await textOf(body) : body;
-  if (typeof text === "string" && text.trim() !== "") {
-    return { message: detailOf(text) ?? text, errorCode: errorCodeOf(text) };
-  }
-
-  const message = (error as { message?: unknown })?.message;
-  return {
-    message:
-      typeof message === "string" && message.trim() !== "" ? message : null,
-    errorCode: null,
-  };
-}
-
-/** Via FileReader, which jsdom implements and `Blob.text` it does not. Null rather than throwing. */
-function textOf(blob: Blob): Promise<string | null> {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => resolve(null);
-    reader.readAsText(blob);
-  });
-}
-
-/**
- * What a JSON error body says, or null when the text is not one. Two shapes reach here: Problem
- * Details from a handler, and `{"error": ...}` from a job that failed.
- */
-function detailOf(text: string): string | null {
-  try {
-    const body = JSON.parse(text) as { detail?: unknown; error?: unknown };
-    const said = typeof body.detail === "string" ? body.detail : body.error;
-    return typeof said === "string" && said.trim() !== "" ? said : null;
-  } catch {
-    return null;
-  }
-}
-
-/** The error code a JSON body carries, for a caller deciding what the row may still offer. */
-function errorCodeOf(text: string): string | null {
-  try {
-    const code = (JSON.parse(text) as { errorCode?: unknown }).errorCode;
-    return typeof code === "string" && code.trim() !== "" ? code : null;
-  } catch {
-    return null;
-  }
 }
 
 async function writeRecords(records: StoredRetryRecord[]): Promise<void> {

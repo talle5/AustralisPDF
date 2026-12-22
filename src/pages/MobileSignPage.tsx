@@ -22,11 +22,9 @@ import {
   MobileDrawCanvas,
   type MobileDrawCanvasHandle,
 } from "@editor/components/mobileSign/MobileDrawCanvas";
-import apiClient from "@editor/services/apiClient";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
 // Use the configured API base (e.g. api.stirling.com), not the page origin.
-const API_BASE = (apiClient.defaults.baseURL ?? "").replace(/\/+$/, "");
 
 type SignatureTab = "draw" | "type" | "photo";
 
@@ -102,7 +100,7 @@ export default function MobileSignPage() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
-  const [sentCount, setSentCount] = useState(0);
+  const [sentCount] = useState(0);
   const [justSent, setJustSent] = useState(false);
 
   const canvasHandle = useRef<MobileDrawCanvasHandle>(null);
@@ -112,21 +110,7 @@ export default function MobileSignPage() {
   // Validate the session up front, so a stale QR shows one clear error rather
   // than a canvas whose Send fails.
   useEffect(() => {
-    if (!sessionId) {
-      setSessionValid(false);
-      return;
-    }
-    (async () => {
-      try {
-        const response = await fetch(
-          `${API_BASE}/api/v1/mobile-scanner/validate-session/${sessionId}`,
-        );
-        const data = response.ok ? await response.json() : null;
-        setSessionValid(Boolean(data?.valid));
-      } catch {
-        setSessionValid(false);
-      }
-    })();
+    setSessionValid(false);
   }, [sessionId]);
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -201,22 +185,9 @@ export default function MobileSignPage() {
       const formData = new FormData();
       formData.append("files", upload.blob, upload.filename);
 
-      const response = await fetch(
-        `${API_BASE}/api/v1/mobile-scanner/upload/${sessionId}`,
-        { method: "POST", body: formData },
+      throw new Error(
+        "Mobile sign upload is unavailable in local client-side mode.",
       );
-      if (!response.ok) {
-        throw new Error(`Upload failed with status ${response.status}`);
-      }
-
-      setSentCount((count) => count + 1);
-      setJustSent(true);
-      // Reset the inputs so "send another" starts clean
-      canvasHandle.current?.clear();
-      setTypedText("");
-      setPhotoDataUrl(null);
-      if (photoInputRef.current) photoInputRef.current.value = "";
-      if (cameraInputRef.current) cameraInputRef.current.value = "";
     } catch (err) {
       console.error("[MobileSignPage] upload failed:", err);
       setSendError(

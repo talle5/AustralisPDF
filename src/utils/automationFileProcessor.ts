@@ -2,11 +2,9 @@
  * File processing utilities specifically for automation workflows
  */
 
-import apiClient from "@editor/services/apiClient";
 import { zipFileService } from "@editor/services/zipFileService";
 import { ResourceManager } from "@editor/utils/resourceManager";
 import { AUTOMATION_CONSTANTS } from "@editor/constants/automation";
-import { extractErrorMessage } from "@editor/utils/toolErrorHandler";
 
 export interface AutomationProcessingOptions {
   timeout?: number;
@@ -91,44 +89,17 @@ export class AutomationFileProcessor {
    */
   static async processAutomationSingleFile(
     endpoint: string,
-    formData: FormData,
-    originalFileName: string,
-    options: AutomationProcessingOptions = {},
+    _formData: FormData,
+    _originalFileName: string,
+    _options: AutomationProcessingOptions = {},
   ): Promise<AutomationProcessingResult> {
-    try {
-      const response = await apiClient.post(endpoint, formData, {
-        responseType: options.responseType || "blob",
-        ...(options.timeout !== undefined ? { timeout: options.timeout } : {}),
-      });
-
-      if (response.status !== 200) {
-        return {
-          success: false,
-          files: [],
-          errors: [
-            `Automation step failed - HTTP ${response.status}: ${response.statusText}`,
-          ],
-        };
-      }
-
-      const resultFile = ResourceManager.createResultFile(
-        response.data,
-        originalFileName,
-        AUTOMATION_CONSTANTS.FILE_PREFIX,
-      );
-
-      return {
-        success: true,
-        files: [resultFile],
-        errors: [],
-      };
-    } catch (error) {
-      return {
-        success: false,
-        files: [],
-        errors: [`Automation step failed: ${extractErrorMessage(error)}`],
-      };
-    }
+    return {
+      success: false,
+      files: [],
+      errors: [
+        `Operation "${endpoint}" is not yet available in local client-side mode.`,
+      ],
+    };
   }
 
   /**
@@ -136,34 +107,16 @@ export class AutomationFileProcessor {
    */
   static async processAutomationMultipleFiles(
     endpoint: string,
-    formData: FormData,
-    options: AutomationProcessingOptions = {},
+    _formData: FormData,
+    _options: AutomationProcessingOptions = {},
   ): Promise<AutomationProcessingResult> {
-    try {
-      const response = await apiClient.post(endpoint, formData, {
-        responseType: options.responseType || "blob",
-        ...(options.timeout !== undefined ? { timeout: options.timeout } : {}),
-      });
-
-      if (response.status !== 200) {
-        return {
-          success: false,
-          files: [],
-          errors: [
-            `Automation step failed - HTTP ${response.status}: ${response.statusText}`,
-          ],
-        };
-      }
-
-      // Multi-file responses are typically ZIP files
-      return await this.extractAutomationZipFiles(response.data);
-    } catch (error) {
-      return {
-        success: false,
-        files: [],
-        errors: [`Automation step failed: ${extractErrorMessage(error)}`],
-      };
-    }
+    return {
+      success: false,
+      files: [],
+      errors: [
+        `Operation "${endpoint}" is not yet available in local client-side mode.`,
+      ],
+    };
   }
 
   /**

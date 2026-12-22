@@ -4,13 +4,7 @@ import {
   defineCustomTool,
   useToolOperation,
 } from "@editor/hooks/tools/shared/useToolOperation";
-import type { ToolApiParams } from "@editor/types/toolApiTypes";
-import apiClient from "@editor/services/apiClient";
 import { createStandardErrorHandler } from "@editor/utils/toolErrorHandler";
-import {
-  emitSummary,
-  parseSummary,
-} from "@editor/services/formDetection/progress";
 import {
   AutoFormDetectionParameters,
   defaultParameters,
@@ -36,36 +30,14 @@ export const buildAutoFormDetectionFormData = (
   return formData;
 };
 
-function asPdf(data: Blob, source: File): File {
-  const base = (source.name || "document").replace(/\.pdf$/i, "");
-  return new File([data], `${base}.pdf`, { type: "application/pdf" });
-}
-
 async function processAutoFormDetection(
-  parameters: AutoFormDetectionParameters,
-  files: File[],
+  _parameters: AutoFormDetectionParameters,
+  _files: File[],
 ): Promise<{ files: File[] }> {
-  const file = files[0];
-  const res = await apiClient.post(
-    DETECT_ENDPOINT,
-    buildAutoFormDetectionFormData(parameters, file),
-    { responseType: "blob" },
+  throw new Error(
+    "Auto form detection is not yet available in local client-side mode.",
   );
-
-  const summary = parseSummary(res.headers?.["x-stirling-detected-fields"]);
-  if (summary) {
-    emitSummary(summary);
-  } else {
-    // Not fatal - the PDF is still correct - but the results panel needs the header, so a
-    // proxy that drops it would otherwise mean a silently missing summary.
-    console.warn(
-      "[AutoFormDetection] no X-Stirling-Detected-Fields header; skipping the results summary",
-    );
-  }
-  return { files: [asPdf(res.data as Blob, file)] };
 }
-
-type DetectApiParams = ToolApiParams[typeof DETECT_ENDPOINT];
 
 export const autoFormDetectionOperationConfig =
   defineCustomTool<AutoFormDetectionParameters>({
@@ -81,7 +53,7 @@ export const autoFormDetectionOperationConfig =
     }),
     fromApiParams: (api) => {
       // Narrowed to this endpoint's generated model, so a spec rename breaks the build here.
-      const { confThreshold } = api as DetectApiParams;
+      const { confThreshold } = api;
       return {
         sensitivity: sensitivityFor(confThreshold),
         confidence: confThreshold,

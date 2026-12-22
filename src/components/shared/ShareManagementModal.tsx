@@ -23,13 +23,11 @@ import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-import apiClient from "@editor/services/apiClient";
 import { absoluteWithBasePath } from "@editor/constants/app";
 import { alert } from "@editor/components/toast";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import type { StirlingFileStub } from "@editor/types/fileContext";
-import { fileStorage } from "@editor/services/fileStorage";
 import { useFileActions } from "@editor/contexts/FileContext";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
@@ -48,13 +46,6 @@ interface ShareLinkAccessResponse {
 interface SharedUser {
   username: string;
   accessRole?: string | null;
-}
-
-interface StoredFileResponse {
-  shareLinks?: ShareLinkResponse[];
-  ownedByCurrentUser?: boolean;
-  sharedWithUsers?: string[];
-  sharedUsers?: SharedUser[];
 }
 
 type ShareRole = "editor" | "commenter" | "viewer";
@@ -839,21 +830,7 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const response = await apiClient.get<StoredFileResponse>(
-        `/api/v1/storage/files/${file.remoteStorageId}`,
-        {
-          suppressErrorToast: true,
-        },
-      );
-      const links = response.data?.shareLinks ?? [];
-      const users =
-        response.data?.sharedUsers ??
-        (response.data?.sharedWithUsers ?? []).map((username) => ({
-          username,
-          accessRole: "editor",
-        }));
-      setShareLinks(links);
-      setSharedUsers(users);
+      throw new Error("Share links are unavailable in local client-side mode.");
     } catch (error) {
       console.error("Failed to load share links:", error);
       setErrorMessage(
@@ -899,33 +876,7 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const response = await apiClient.post(
-        `/api/v1/storage/files/${file.remoteStorageId}/shares/links`,
-        {
-          accessRole: shareRole,
-        },
-      );
-      const token = response.data?.token as string | undefined;
-      if (token) {
-        setShareLinks((prev) => [
-          ...prev,
-          {
-            token,
-            accessRole: shareRole,
-            createdAt: new Date().toISOString(),
-          },
-        ]);
-        actions.updateStirlingFileStub(file.id, { remoteHasShareLinks: true });
-        await fileStorage.updateFileMetadata(file.id, {
-          remoteHasShareLinks: true,
-        });
-        alert({
-          alertType: "success",
-          title: t("storageShare.generated", "Share link generated"),
-          expandable: false,
-          durationMs: 2500,
-        });
-      }
+      throw new Error("Share links are unavailable in local client-side mode.");
     } catch (error: unknown) {
       console.error("Failed to create share link:", error);
       setErrorMessage(
@@ -963,36 +914,12 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
   );
 
   const handleRevokeLink = useCallback(
-    async (token: string) => {
+    async (_token: string) => {
       if (!file.remoteStorageId) return;
       setIsLoading(true);
       setConfirmRevokeToken(null);
       try {
-        await apiClient.delete(
-          `/api/v1/storage/files/${file.remoteStorageId}/shares/links/${token}`,
-        );
-        // Compute before setShareLinks so we don't read stale closure state after the update
-        const nextHasLinks =
-          shareLinks.filter((link) => link.token !== token).length > 0;
-        setShareLinks((prev) => prev.filter((link) => link.token !== token));
-        setActivityMap((prev) => {
-          const updated = { ...prev };
-          delete updated[token];
-          return updated;
-        });
-        setSelectedActivityToken((prev) => (prev === token ? null : prev));
-        actions.updateStirlingFileStub(file.id, {
-          remoteHasShareLinks: nextHasLinks,
-        });
-        await fileStorage.updateFileMetadata(file.id, {
-          remoteHasShareLinks: nextHasLinks,
-        });
-        alert({
-          alertType: "success",
-          title: t("storageShare.revoked", "Share link removed"),
-          expandable: false,
-          durationMs: 2500,
-        });
+        throw new Error("Share links are unavailable in local client-side mode.");
       } catch (error) {
         console.error("Failed to revoke share link:", error);
         setErrorMessage(
@@ -1010,13 +937,9 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
       if (!file.remoteStorageId) return;
       setIsLoading(true);
       try {
-        const response = await apiClient.get<ShareLinkAccessResponse[]>(
-          `/api/v1/storage/files/${file.remoteStorageId}/shares/links/${token}/accesses`,
-          { suppressErrorToast: true },
-        );
         setActivityMap((prev) => ({
           ...prev,
-          [token]: response.data ?? [],
+          [token]: [],
         }));
       } catch (error) {
         console.error("Failed to load share activity:", error);
@@ -1052,33 +975,7 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
       setIsLoading(true);
       setErrorMessage(null);
       try {
-        await apiClient.post(
-          `/api/v1/storage/files/${file.remoteStorageId}/shares/users`,
-          {
-            username: trimmed,
-            accessRole: shareRole,
-          },
-        );
-        setSharedUsers((prev) => {
-          if (prev.some((user) => user.username === trimmed)) {
-            return prev.map((user) =>
-              user.username === trimmed
-                ? { ...user, accessRole: shareRole }
-                : user,
-            );
-          }
-          return [...prev, { username: trimmed, accessRole: shareRole }].sort(
-            (a, b) => a.username.localeCompare(b.username),
-          );
-        });
-        setShareUsername("");
-        setShowEmailWarning(false);
-        alert({
-          alertType: "success",
-          title: t("storageShare.userAdded", "User added to shared list."),
-          expandable: false,
-          durationMs: 2500,
-        });
+        throw new Error("Sharing is unavailable in local client-side mode.");
       } catch (error) {
         console.error("Failed to share with user:", error);
         setErrorMessage(
@@ -1099,31 +996,12 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
   );
 
   const handleUpdateUserRole = useCallback(
-    async (username: string, nextRole: ShareRole) => {
+    async (_username: string, _nextRole: ShareRole) => {
       if (!file.remoteStorageId) return;
       setIsLoading(true);
       setErrorMessage(null);
       try {
-        await apiClient.post(
-          `/api/v1/storage/files/${file.remoteStorageId}/shares/users`,
-          {
-            username,
-            accessRole: nextRole,
-          },
-        );
-        setSharedUsers((prev) =>
-          prev.map((user) =>
-            user.username === username
-              ? { ...user, accessRole: nextRole }
-              : user,
-          ),
-        );
-        alert({
-          alertType: "success",
-          title: t("storageShare.userAdded", "User added to shared list."),
-          expandable: false,
-          durationMs: 2500,
-        });
+        throw new Error("Sharing is unavailable in local client-side mode.");
       } catch (error) {
         console.error("Failed to update shared user role:", error);
         setErrorMessage(
@@ -1137,27 +1015,13 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
   );
 
   const handleRemoveUser = useCallback(
-    async (username: string) => {
+    async (_username: string) => {
       if (!file.remoteStorageId) return;
       setIsLoading(true);
       setErrorMessage(null);
       setConfirmRemoveUser(null);
       try {
-        await apiClient.delete(
-          `/api/v1/storage/files/${file.remoteStorageId}/shares/users/${encodeURIComponent(username)}`,
-        );
-        setSharedUsers((prev) =>
-          prev.filter((user) => user.username !== username),
-        );
-        alert({
-          alertType: "success",
-          title: t(
-            "storageShare.userRemoved",
-            "User removed from shared list.",
-          ),
-          expandable: false,
-          durationMs: 2500,
-        });
+        throw new Error("Sharing is unavailable in local client-side mode.");
       } catch (error) {
         console.error("Failed to remove shared user:", error);
         setErrorMessage(

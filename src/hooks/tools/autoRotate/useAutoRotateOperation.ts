@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import apiClient from "@editor/services/apiClient";
 import {
   getPdfiumModule,
   openRawDocumentSafe,
@@ -110,11 +109,18 @@ const createAutoRotateProcessor =
       );
       analysisForm.append("dryRun", "true");
 
-      const analysis = await apiClient.post<AutoRotateReport>(
-        AUTO_ROTATE_ENDPOINT,
-        analysisForm,
+      throw new Error(
+        "Auto-rotate analysis is not yet available in local client-side mode.",
       );
-      const report = analysis.data;
+      const report: AutoRotateReport = {
+        pages: [],
+        totalPages: 0,
+        pagesToRotate: 0,
+        detectedByText: 0,
+        detectedByOsd: 0,
+        inferred: 0,
+        undetected: 0,
+      };
       onReport?.(report, inputFile.name);
 
       // The report carries each page's existing rotation, so the absolute target

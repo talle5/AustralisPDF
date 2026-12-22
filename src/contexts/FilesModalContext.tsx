@@ -17,13 +17,10 @@ import { StirlingFileStub } from "@editor/types/fileContext";
 import type { FileId } from "@editor/types/file";
 import { fileStorage } from "@editor/services/fileStorage";
 import { importShareBundle } from "@editor/services/shareBundleImportService";
-import apiClient from "@editor/services/apiClient";
 import {
   extractLatestFilesFromBundle,
   isZipBundle,
   loadShareBundleEntries,
-  parseContentDispositionFilename,
-  readResponseHeader,
 } from "@editor/services/shareBundleUtils";
 
 type CustomFileHandler = (
@@ -149,27 +146,12 @@ export const FilesModalProvider: React.FC<{ children: React.ReactNode }> = ({
     [actions, fileStorage],
   );
 
-  const downloadRemoteFile = useCallback(async (stub: StirlingFileStub) => {
-    const path = stub.remoteShareToken
-      ? `/api/v1/storage/share-links/${stub.remoteShareToken}`
-      : stub.remoteStorageId && stub.id.startsWith("server-")
-        ? `/api/v1/storage/files/${stub.remoteStorageId}/download`
-        : null;
-    if (!path) return null;
-    const response = await apiClient.get(path, {
-      responseType: "blob",
-      suppressErrorToast: true,
-      skipAuthRedirect: true,
-    });
-    const contentType = readResponseHeader(response.headers, "content-type");
-    const disposition = readResponseHeader(
-      response.headers,
-      "content-disposition",
-    );
-    const filename = parseContentDispositionFilename(disposition) || stub.name;
-    const blob = response.data as Blob;
-    const contentTypeValue = contentType || blob.type;
-    return { blob, filename, contentType: contentTypeValue };
+  const downloadRemoteFile = useCallback(async (_stub: StirlingFileStub) => {
+    return null as {
+      blob: Blob;
+      filename: string;
+      contentType: string;
+    } | null;
   }, []);
 
   const openFilesModal = useCallback((options?: FilesModalOptions) => {

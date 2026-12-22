@@ -2,11 +2,9 @@ import {
   Stack,
   TextInput,
   Checkbox,
-  Anchor,
   Text,
   Select,
 } from "@mantine/core";
-import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
 import { SPLIT_METHODS } from "@editor/constants/splitConstants";
 import { SplitParameters } from "@editor/hooks/tools/split/useSplitParameters";
@@ -205,19 +203,6 @@ const SplitSettings = ({
 
   const renderByPageDividerForm = () => (
     <Stack gap="sm">
-      <Anchor
-        href="https://stirlingpdf.io/files/Auto%20Splitter%20Divider%20(with%20instructions).pdf"
-        target="_blank"
-        size="sm"
-        style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-      >
-        <Icon name="download" size="2rem" />
-        {t(
-          "autoSplitPDF.dividerDownload2",
-          "Download 'Auto Splitter Divider (with instructions).pdf'",
-        )}
-      </Anchor>
-
       <Checkbox
         label={t(
           "autoSplitPDF.duplexMode",

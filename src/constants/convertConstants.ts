@@ -15,33 +15,6 @@ export const FIT_OPTIONS = {
   FILL_PAGE: "fillPage",
 } as const;
 
-export const CONVERSION_ENDPOINTS = {
-  "office-pdf": "/api/v1/convert/file/pdf",
-  "pdf-image": "/api/v1/convert/pdf/img",
-  "image-pdf": "/api/v1/convert/img/pdf",
-  "svg-pdf": "/api/v1/convert/svg/pdf",
-  "cbz-pdf": "/api/v1/convert/cbz/pdf",
-  "pdf-cbz": "/api/v1/convert/pdf/cbz",
-  "pdf-office-word": "/api/v1/convert/pdf/word",
-  "pdf-office-presentation": "/api/v1/convert/pdf/presentation",
-  "pdf-office-text": "/api/v1/convert/pdf/text",
-  "pdf-office-rtf": "/api/v1/convert/pdf/text",
-  "pdf-csv": "/api/v1/convert/pdf/csv",
-  "pdf-xlsx": "/api/v1/convert/pdf/xlsx",
-  "pdf-markdown": "/api/v1/convert/pdf/markdown",
-  "pdf-html": "/api/v1/convert/pdf/html",
-  "pdf-xml": "/api/v1/convert/pdf/xml",
-  "pdf-pdfa": "/api/v1/convert/pdf/pdfa",
-  "pdf-pdfua": "/api/v1/convert/pdf/ua",
-  "html-pdf": "/api/v1/convert/html/pdf",
-  "markdown-pdf": "/api/v1/convert/markdown/pdf",
-  "eml-pdf": "/api/v1/convert/eml/pdf",
-  "cbr-pdf": "/api/v1/convert/cbr/pdf",
-  "pdf-cbr": "/api/v1/convert/pdf/cbr",
-  "ebook-pdf": "/api/v1/convert/ebook/pdf",
-  "pdf-epub": "/api/v1/convert/pdf/epub",
-} as const;
-
 export const ENDPOINT_NAMES = {
   "office-pdf": "file-to-pdf",
   "pdf-image": "pdf-to-img",

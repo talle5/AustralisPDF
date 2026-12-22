@@ -6,10 +6,28 @@ import { iconSvgr } from "./scripts/icons/svgrOptions.mts";
 export default defineConfig({
   plugins: [iconSvgr(), react()],
   resolve: {
-    alias: {
-      "@app": path.resolve(import.meta.dirname, "src"),
-      "@editor": path.resolve(import.meta.dirname, "src"),
-    },
+    alias: [
+      {
+        find: "@editor/tests/failOnConsole",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "src/testing/failOnConsole.ts",
+        ),
+      },
+      {
+        find: "@tests/failOnConsole",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "src/testing/failOnConsole.ts",
+        ),
+      },
+      {
+        find: "@editor/tests",
+        replacement: path.resolve(import.meta.dirname, "tests/e2e"),
+      },
+      { find: "@app", replacement: path.resolve(import.meta.dirname, "src") },
+      { find: "@editor", replacement: path.resolve(import.meta.dirname, "src") },
+    ],
   },
   test: {
     globals: true,
