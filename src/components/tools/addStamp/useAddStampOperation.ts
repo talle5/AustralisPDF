@@ -1,12 +1,8 @@
 import { useTranslation } from "react-i18next";
 import {
   useToolOperation,
-  defineCustomTool,
+  defineTool,
 } from "@editor/hooks/tools/shared/useToolOperation";
-import {
-  type ToolApiParams,
-  type ToolEndpoint,
-} from "@editor/hooks/tools/shared/toolApiMapping";
 import { createStandardErrorHandler } from "@editor/utils/toolErrorHandler";
 import {
   AddStampParameters,
@@ -14,62 +10,6 @@ import {
   validateAddStampParameters,
 } from "@editor/components/tools/addStamp/useAddStampParameters";
 import { createCustomProcessor } from "@app/brain/pdf-cpu";
-
-const ENDPOINT = "/api/v1/misc/add-stamp" satisfies ToolEndpoint;
-type AddStampApiParams = ToolApiParams[typeof ENDPOINT];
-
-export const addStampToApiParams = (
-  parameters: AddStampParameters,
-): AddStampApiParams => {
-  const stampType = parameters.stampType || "text";
-  const apiParams: AddStampApiParams = {
-    stampType,
-    pageNumbers: parameters.pageNumbers,
-    customMargin: parameters.customMargin || "medium",
-    position: parameters.position,
-    fontSize: parameters.fontSize,
-    rotation: parameters.rotation,
-    opacity: parameters.opacity / 100,
-    overrideX: parameters.overrideX,
-    overrideY: parameters.overrideY,
-    customColor: parameters.customColor.startsWith("#")
-      ? parameters.customColor
-      : `#${parameters.customColor}`,
-    alphabet: parameters.alphabet,
-  };
-
-  if (stampType !== "image") {
-    apiParams.stampText = parameters.stampText;
-  }
-
-  return apiParams;
-};
-
-export const addStampFromApiParams = (
-  apiParams: AddStampApiParams,
-): Partial<AddStampParameters> => {
-  const result: Partial<AddStampParameters> = {
-    stampType: apiParams.stampType,
-    pageNumbers: apiParams.pageNumbers,
-    customMargin: apiParams.customMargin,
-    position: apiParams.position,
-    fontSize: apiParams.fontSize,
-    rotation: apiParams.rotation,
-    overrideX: apiParams.overrideX,
-    overrideY: apiParams.overrideY,
-    customColor: apiParams.customColor,
-    alphabet: apiParams.alphabet,
-  };
-
-  if (apiParams.opacity !== undefined) {
-    result.opacity = apiParams.opacity * 100;
-  }
-  if (apiParams.stampText !== undefined) {
-    result.stampText = apiParams.stampText;
-  }
-
-  return result;
-};
 
 const customProcessor = createCustomProcessor<AddStampParameters>(
   "addStamp",
@@ -98,11 +38,9 @@ const customProcessor = createCustomProcessor<AddStampParameters>(
   },
 );
 
-export const addStampOperationConfig = defineCustomTool({
+export const addStampOperationConfig = defineTool({
   customProcessor,
   validateParams: validateAddStampParameters,
-  toApiParams: addStampToApiParams,
-  fromApiParams: addStampFromApiParams,
   operationType: "addStamp",
   filePrefix: "stamped_",
   defaultParameters,

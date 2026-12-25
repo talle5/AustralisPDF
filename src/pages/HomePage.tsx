@@ -49,7 +49,7 @@ import { QuickNavHostBridge } from "@editor/components/shared/quickNav/QuickNavH
 import type { QuickNavToolReasons } from "@editor/contexts/QuickNavHostContext";
 import { useQuickNavHost } from "@editor/contexts/QuickNavHostContext";
 import { SignMenu } from "@editor/components/shared/signing/SignMenu";
-import { useOpenSigning } from "@editor/hooks/signing/useOpenSigning";
+
 import { usePreferences } from "@editor/contexts/PreferencesContext";
 import {
   getToolDisabledReason,
@@ -159,7 +159,6 @@ export default function HomePage() {
   const navigationState = useNavigationState();
   const { requestNavigation } = useNavigationGuard();
   const quickNavHost = useQuickNavHost();
-  const openSigning = useOpenSigning();
   const [mobileSignOpen, setMobileSignOpen] = useState(false);
 
   // From the processor's Reader entry. Ref-guarded: one-shot, and StrictMode double-invokes.
@@ -599,7 +598,7 @@ export default function HomePage() {
         onClose={() => setMobileSignOpen(false)}
         reasons={quickNavHost?.toolReasons ?? {}}
         items={quickNavHost?.signingItems ?? []}
-        onOpenSigning={openSigning}
+        onOpenSigning={() => {}}
         onSelect={(tool) => {
           handleToolSelect(tool);
           setActiveMobileView("tools");

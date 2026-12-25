@@ -1,6 +1,4 @@
 import {
-  CONVERSION_ENDPOINTS,
-  ENDPOINT_NAMES,
   EXTENSION_TO_ENDPOINT,
   CONVERSION_MATRIX,
   TO_FORMAT_OPTIONS,
@@ -27,21 +25,13 @@ export const getEndpointName = (
 };
 
 /**
- * Resolves the full endpoint URL for a given conversion
+ * Resolves the full endpoint URL for a given conversion.
+ * Deprecated in local client-side mode (no backend conversion endpoints).
  */
 export const getEndpointUrl = (
-  fromExtension: string,
-  toExtension: string,
+  _fromExtension: string,
+  _toExtension: string,
 ): string => {
-  const endpointName = getEndpointName(fromExtension, toExtension);
-  if (!endpointName) return "";
-
-  // Find the endpoint URL from CONVERSION_ENDPOINTS using the endpoint name
-  for (const [key, endpoint] of Object.entries(CONVERSION_ENDPOINTS)) {
-    if (ENDPOINT_NAMES[key as keyof typeof ENDPOINT_NAMES] === endpointName) {
-      return endpoint;
-    }
-  }
   return "";
 };
 

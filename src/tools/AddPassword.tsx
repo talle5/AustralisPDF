@@ -189,7 +189,7 @@ const AddPassword = ({ onPreviewFile, onComplete, onError }: BaseToolProps) => {
       isVisible: !hasResults,
       loadingText: t("loading"),
       onClick: handleAddPassword,
-      endpointEnabled: endpointEnabled,
+      
       paramsValid: validateAddPasswordParameters(outputParameters),
       disabled: permissions.isLoading,
     },

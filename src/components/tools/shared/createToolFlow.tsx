@@ -47,12 +47,6 @@ export interface ExecuteButtonConfig {
   onClick: () => Promise<void>;
   isVisible?: boolean;
   /**
-   * Pass the raw endpoint-enabled flag from useEndpointEnabled / useBaseTool.
-   * createToolFlow derives the correct disabled reason automatically.
-   * Priority: endpointUnavailable > noFiles > invalidParams
-   */
-  endpointEnabled?: boolean | null;
-  /**
    * Pass the result of params.validateParameters().
    * createToolFlow uses this to show the 'invalidParams' disabled reason.
    */
@@ -161,9 +155,7 @@ export function createToolFlow<TParams = unknown>(
             const effectiveDisabledReason: ExecuteDisabledReason =
               eb.disabledReason !== undefined
                 ? eb.disabledReason
-                : eb.endpointEnabled === false
-                  ? "endpointUnavailable"
-                  : !hasFiles
+                : !hasFiles
                     ? "noFiles"
                     : eb.paramsValid === false
                       ? "invalidParams"

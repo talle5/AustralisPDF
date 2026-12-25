@@ -18,7 +18,6 @@ import {
   bindPdfViewerSource,
   withPdfViewerAccess,
 } from "@editor/components/viewer/pdfViewerAccess";
-import { useSignaturePreviewHistory } from "@editor/hooks/signing/useSignaturePreviewHistory";
 
 // Import the essential plugins
 import {
@@ -1006,15 +1005,49 @@ export function LocalEmbedPDF({
   >([]);
   const [commentAuthorName] = useState<string>("Guest");
 
-  const {
-    previews: localSignaturePreviews,
-    change: handleSignaturePreviewsChange,
-    reset: resetSignaturePreviews,
-    undo: undoSignaturePreview,
-    redo: redoSignaturePreview,
-    canUndo: canUndoSignaturePreview,
-    canRedo: canRedoSignaturePreview,
-  } = useSignaturePreviewHistory(signaturePreviews);
+  const [previewHistory, setPreviewHistory] = useState<{
+    past: SignaturePreview[][];
+    present: SignaturePreview[];
+    future: SignaturePreview[][];
+  }>(() => ({ past: [], present: signaturePreviews ?? [], future: [] }));
+  const localSignaturePreviews = previewHistory.present;
+  const canUndoSignaturePreview = previewHistory.past.length > 0;
+  const canRedoSignaturePreview = previewHistory.future.length > 0;
+  const handleSignaturePreviewsChange = useCallback(
+    (next: SignaturePreview[]) => {
+      setPreviewHistory((h) => ({
+        past: [...h.past, h.present],
+        present: next,
+        future: [],
+      }));
+    },
+    [],
+  );
+  const resetSignaturePreviews = useCallback((next: SignaturePreview[]) => {
+    setPreviewHistory({ past: [], present: next, future: [] });
+  }, []);
+  const undoSignaturePreview = useCallback(() => {
+    setPreviewHistory((h) => {
+      if (h.past.length === 0) return h;
+      const previous = h.past[h.past.length - 1];
+      return {
+        past: h.past.slice(0, -1),
+        present: previous,
+        future: [h.present, ...h.future],
+      };
+    });
+  }, []);
+  const redoSignaturePreview = useCallback(() => {
+    setPreviewHistory((h) => {
+      if (h.future.length === 0) return h;
+      const [next, ...rest] = h.future;
+      return {
+        past: [...h.past, h.present],
+        present: next,
+        future: rest,
+      };
+    });
+  }, []);
 
   // Mount the overlay for controlled previews, placement mode, or once any
   // signature is placed — so leaving placement mode doesn't hide placements.

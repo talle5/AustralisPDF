@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@editor/ui/Icon";
 import { useGroupSigningEnabled } from "@editor/hooks/useGroupSigningEnabled";
 import { useSigningSessions } from "@editor/hooks/signing/useSigningSessions";
-import { useOpenSigning } from "@editor/hooks/signing/useOpenSigning";
+
 
 /**
  * Content for the optional "Request signatures" step in the Sign tool: a short

@@ -1,12 +1,8 @@
 import { useTranslation } from "react-i18next";
 import {
   useToolOperation,
-  defineCustomTool,
+  defineTool,
 } from "@editor/hooks/tools/shared/useToolOperation";
-import {
-  type ToolApiParams,
-  type ToolEndpoint,
-} from "@editor/hooks/tools/shared/toolApiMapping";
 import { createStandardErrorHandler } from "@editor/utils/toolErrorHandler";
 import {
   AddPageNumbersParameters,
@@ -15,62 +11,14 @@ import {
 } from "@editor/components/tools/addPageNumbers/useAddPageNumbersParameters";
 import { createCustomProcessor } from "@app/brain/pdf-cpu";
 
-const ENDPOINT = "/api/v1/misc/add-page-numbers" satisfies ToolEndpoint;
-type AddPageNumbersApiParams = ToolApiParams[typeof ENDPOINT];
-
-const FONT_TYPE_TO_API = {
-  Times: "times",
-  Helvetica: "helvetica",
-  Courier: "courier",
-} as const satisfies Record<
-  AddPageNumbersParameters["fontType"],
-  AddPageNumbersApiParams["fontType"]
->;
-const FONT_TYPE_FROM_API = {
-  times: "Times",
-  helvetica: "Helvetica",
-  courier: "Courier",
-} as const satisfies Record<
-  AddPageNumbersApiParams["fontType"],
-  AddPageNumbersParameters["fontType"]
->;
-
-export const addPageNumbersToApiParams = (
-  parameters: AddPageNumbersParameters,
-): AddPageNumbersApiParams => ({
-  customMargin: parameters.customMargin,
-  position: parameters.position,
-  fontSize: parameters.fontSize,
-  fontType: FONT_TYPE_TO_API[parameters.fontType],
-  startingNumber: parameters.startingNumber,
-  pagesToNumber: parameters.pagesToNumber,
-  customText: parameters.customText,
-  zeroPad: parameters.zeroPad,
-});
-
-export const addPageNumbersFromApiParams = (
-  apiParams: AddPageNumbersApiParams,
-): Partial<AddPageNumbersParameters> => ({
-  customMargin: apiParams.customMargin,
-  position: apiParams.position,
-  fontSize: apiParams.fontSize,
-  fontType: FONT_TYPE_FROM_API[apiParams.fontType],
-  startingNumber: apiParams.startingNumber,
-  pagesToNumber: apiParams.pagesToNumber,
-  customText: apiParams.customText,
-  zeroPad: apiParams.zeroPad,
-});
-
 const customProcessor = createCustomProcessor<AddPageNumbersParameters>(
   "addPageNumbers",
   "numbered_output.pdf",
 );
 
-export const addPageNumbersOperationConfig = defineCustomTool({
+export const addPageNumbersOperationConfig = defineTool({
   customProcessor,
   validateParams: validateAddPageNumbersParameters,
-  toApiParams: addPageNumbersToApiParams,
-  fromApiParams: addPageNumbersFromApiParams,
   operationType: "addPageNumbers",
   filePrefix: "numbered_",
   defaultParameters,

@@ -3,10 +3,6 @@ import { FileId } from "@editor/types/file";
 import { PDFDocument, PDFPage } from "@editor/types/pageEditor";
 import { pdfExportService } from "@editor/services/pdfExportService";
 import { policySourceIds } from "@editor/services/policyFileGuard";
-import {
-  prepareUnlockedFile,
-  protectUnlockedResults,
-} from "@editor/services/pdfSessionUnlock";
 import { createStirlingFile } from "@editor/types/fileContext";
 import {
   asPdfSource,

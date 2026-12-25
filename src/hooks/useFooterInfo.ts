@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchFooterInfo, type FooterInfo } from "@editor/api/config";
+import { type FooterInfo } from "@editor/api/config";
 import { qk } from "@editor/query/keys";
 import { CONFIG_STALE_TIME } from "@editor/query/staleTime";
 
@@ -11,7 +11,7 @@ const FALLBACK: FooterInfo = { analyticsEnabled: false };
 export function useFooterInfo() {
   const { data, isPending, error } = useQuery({
     queryKey: qk.footerInfo(),
-    queryFn: fetchFooterInfo,
+    queryFn: () => ({ analyticsEnabled: false }),
     staleTime: CONFIG_STALE_TIME,
   });
 

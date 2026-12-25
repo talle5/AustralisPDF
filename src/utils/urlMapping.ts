@@ -106,12 +106,6 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/add-text": "addText",
   "/pdf-text-editor": "pdfTextEditor",
 
-  // Developer tools
-  "/dev-api": "devApi",
-  "/dev-folder-scanning": "devFolderScanning",
-  "/dev-sso-guide": "devSsoGuide",
-  "/dev-airgapped": "devAirgapped",
-
   // Legacy URL mappings from sitemap
   "/pdf-organizer": "reorganizePages",
   "/multi-page-layout": "pageLayout",

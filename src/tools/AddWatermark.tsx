@@ -226,7 +226,7 @@ const AddWatermark = ({
       isVisible: !hasResults,
       loadingText: t("loading"),
       onClick: handleAddWatermark,
-      endpointEnabled: endpointEnabled,
+      
       paramsValid: watermarkParams.validateParameters(),
     },
     review: {

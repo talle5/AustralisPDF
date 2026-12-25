@@ -4,8 +4,6 @@ import {
   type LocalFont,
 } from "@editor/tools/pdfTextEditor/util/localFonts";
 
-export const SERVER_FONTS_URL = "/api/v1/ui-data/editor-fonts";
-
 export interface ServerFontFace {
   id: string;
   style: string;

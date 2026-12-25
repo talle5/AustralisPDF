@@ -15,7 +15,7 @@ import {
   type MethodOption,
   ENDPOINTS,
 } from "@editor/constants/splitConstants";
-import { useMultipleEndpointsEnabled } from "@editor/hooks/useEndpointConfig";
+
 
 const Split = (props: BaseToolProps) => {
   const { t } = useTranslation();
@@ -29,7 +29,7 @@ const Split = (props: BaseToolProps) => {
 
   // Check which split endpoints are available
   const allSplitEndpoints = useMemo(() => Object.values(ENDPOINTS), []);
-  const { endpointStatus } = useMultipleEndpointsEnabled(allSplitEndpoints);
+  const {  } = useMultipleEndpointsEnabled(allSplitEndpoints);
 
   // Filter METHOD_OPTIONS to only show methods with enabled endpoints
   const availableMethodOptions = useMemo(() => {
@@ -37,9 +37,9 @@ const Split = (props: BaseToolProps) => {
       const endpoint = ENDPOINTS[option.value];
       // If endpoint status is not loaded yet, show all options (optimistic)
       // If endpoint is explicitly disabled (false), hide the option
-      return endpointStatus[endpoint] !== false;
+      return [endpoint] !== false;
     });
-  }, [endpointStatus]);
+  }, []);
 
   const methodTips = useSplitMethodTips();
   const settingsTips = useSplitSettingsTips(base.params.parameters.method);

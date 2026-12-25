@@ -153,16 +153,6 @@ export const getSubcategoryLabel = (t: TFunction, id: SubcategoryId): string =>
 export const getSubcategoryColor = (subcategory: SubcategoryId): string =>
   SUBCATEGORY_COLOR_MAP[subcategory] || "#7882FF";
 
-export const getAllEndpoints = (registry: ToolRegistry): string[] => {
-  const lists: string[][] = [];
-  Object.values(registry).forEach((entry) => {
-    if (entry.endpoints && entry.endpoints.length > 0) {
-      lists.push(entry.endpoints);
-    }
-  });
-  return Array.from(new Set(lists.flat()));
-};
-
 export const getConversionEndpoints = (
   extensionToEndpoint: Record<string, Record<string, string>>,
 ): string[] => {

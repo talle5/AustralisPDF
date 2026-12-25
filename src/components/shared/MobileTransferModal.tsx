@@ -3,7 +3,6 @@ import { Modal, Stack, Text, Box, Alert } from "@mantine/core";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "@editor/ui/Icon";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
-import { useMobileTransferSession } from "@editor/hooks/useMobileTransferSession";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
 /**
@@ -54,15 +53,6 @@ export default function MobileTransferModal({
   qrTitle = title,
   qrSize = 240,
 }: MobileTransferModalProps) {
-  const { mobileUrl, filesReceived, error, timeRemaining, showExpiryWarning } =
-    useMobileTransferSession({
-      active: opened,
-      routePath,
-      onFileReceived,
-      sessionCreateErrorMessage,
-      pollingErrorMessage,
-    });
-
   return (
     <Modal
       opened={opened}
@@ -84,28 +74,6 @@ export default function MobileTransferModal({
           <Text size="sm">{description}</Text>
         </Alert>
 
-        {showExpiryWarning && timeRemaining !== null && (
-          <Alert
-            icon={<Icon name="triangle-alert" size={"1rem"} />}
-            title={expiryWarningTitle}
-            color="orange"
-          >
-            <Text size="sm">
-              {formatExpiryWarning(Math.ceil(timeRemaining / 1000))}
-            </Text>
-          </Alert>
-        )}
-
-        {error && (
-          <Alert
-            icon={<Icon name="circle-alert" size={"1rem"} />}
-            title={errorTitle}
-            color="red"
-          >
-            <Text size="sm">{error}</Text>
-          </Alert>
-        )}
-
         <Box
           style={{
             display: "flex",
@@ -124,7 +92,7 @@ export default function MobileTransferModal({
             }}
           >
             <QRCodeSVG
-              value={mobileUrl}
+              value={""}
               size={qrSize}
               level="H"
               includeMargin
@@ -132,23 +100,8 @@ export default function MobileTransferModal({
             />
           </Box>
 
-          {filesReceived > 0 && renderReceived?.(filesReceived)}
-
           <Text size="xs" c="dimmed" ta="center" style={{ maxWidth: "300px" }}>
             {instructions}
-          </Text>
-
-          <Text
-            size="xs"
-            c="dimmed"
-            className={privateContentClassName}
-            style={{
-              wordBreak: "break-all",
-              textAlign: "center",
-              fontFamily: "monospace",
-            }}
-          >
-            {mobileUrl}
           </Text>
         </Box>
       </Stack>

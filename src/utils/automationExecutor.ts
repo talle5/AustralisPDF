@@ -1,139 +1,9 @@
 import { ToolRegistry } from "@editor/data/toolsTaxonomy";
 import { ToolId } from "@editor/types/toolId";
 import { AUTOMATION_CONSTANTS } from "@editor/constants/automation";
-import { AutomationFileProcessor } from "@editor/utils/automationFileProcessor";
-import { ToolType } from "@editor/hooks/tools/shared/useToolOperation";
-import {
-  type ErasedToolParams,
-  type MultiFileToolOperationConfig,
-  type SingleFileToolOperationConfig,
-} from "@editor/hooks/tools/shared/toolOperationTypes";
-import { zipFileService } from "@editor/services/zipFileService";
-import { processResponse } from "@editor/utils/toolResponseProcessor";
+import { type ErasedToolParams } from "@editor/hooks/tools/shared/toolOperationTypes";
 import { extractErrorMessage } from "@editor/utils/toolErrorHandler";
 import { type AutomationConfig } from "@editor/types/automation";
-import { assertSignedPdfsEditable } from "@editor/services/pdfSessionUnlock";
-
-export const processMultiFileResponse = async (
-  responseData: Blob,
-  responseHeaders: Record<string, unknown>,
-  files: File[],
-  filePrefix: string,
-  preserveBackendFilename?: boolean,
-): Promise<File[]> => {
-  const contentTypeHeader = responseHeaders?.["content-type"];
-  const looksLikeZip = await zipFileService.isZipResponse(
-    responseData,
-    typeof contentTypeHeader === "string" ? contentTypeHeader : undefined,
-  );
-
-  if (!looksLikeZip) {
-    return processResponse(
-      responseData,
-      files,
-      filePrefix,
-      undefined,
-      preserveBackendFilename ? responseHeaders : undefined,
-    );
-  }
-
-  const result =
-    await AutomationFileProcessor.extractAutomationZipFiles(responseData);
-
-  if (result.errors.length > 0) {
-    console.warn(`⚠️ File processing warnings:`, result.errors);
-  }
-
-  if (!filePrefix || preserveBackendFilename) {
-    return result.files;
-  }
-  return result.files.map(
-    (file) =>
-      new File([file], `${filePrefix}${file.name}`, { type: file.type }),
-  );
-};
-
-/**
- * Core execution function for API requests
- */
-const executeApiRequest = async (
-  endpoint: string,
-  _formData: FormData,
-  _files: File[],
-  _filePrefix: string,
-  _preserveBackendFilename?: boolean,
-): Promise<File[]> => {
-  throw new Error(
-    `Operation "${endpoint}" is not yet available in local client-side mode.`,
-  );
-};
-
-/**
- * Execute single-file tool operation (processes files one at a time)
- */
-const executeSingleFileOperation = async (
-  config: SingleFileToolOperationConfig<ErasedToolParams>,
-  parameters: ErasedToolParams,
-  files: File[],
-  filePrefix: string,
-): Promise<File[]> => {
-  const resultFiles: File[] = [];
-
-  const endpoint =
-    typeof config.endpoint === "function"
-      ? config.endpoint(parameters)
-      : config.endpoint;
-  if (!endpoint) {
-    throw new Error(
-      "This operation has no backend endpoint and cannot be executed directly.",
-    );
-  }
-
-  for (const file of files) {
-    const formData = config.buildFormData(parameters, file);
-
-    const processedFiles = await executeApiRequest(
-      endpoint,
-      formData,
-      [file],
-      filePrefix,
-      config.preserveBackendFilename,
-    );
-    resultFiles.push(...processedFiles);
-  }
-
-  return resultFiles;
-};
-
-/**
- * Execute multi-file tool operation (processes all files in one request)
- */
-const executeMultiFileOperation = async (
-  config: MultiFileToolOperationConfig<ErasedToolParams>,
-  parameters: ErasedToolParams,
-  files: File[],
-  filePrefix: string,
-): Promise<File[]> => {
-  const endpoint =
-    typeof config.endpoint === "function"
-      ? config.endpoint(parameters)
-      : config.endpoint;
-  if (!endpoint) {
-    throw new Error(
-      "This operation has no backend endpoint and cannot be executed directly.",
-    );
-  }
-
-  const formData = config.buildFormData(parameters, files);
-
-  return await executeApiRequest(
-    endpoint,
-    formData,
-    files,
-    filePrefix,
-    config.preserveBackendFilename,
-  );
-};
 
 /**
  * Execute a tool operation directly without using React hooks
@@ -154,14 +24,14 @@ export const executeToolOperation = async (
 };
 
 /**
- * Execute a tool operation with custom prefix
+ * Execute a local tool operation with custom prefix
  */
 export const executeToolOperationWithPrefix = async (
   operationName: string,
   parameters: ErasedToolParams,
   files: File[],
   toolRegistry: ToolRegistry,
-  filePrefix: string = AUTOMATION_CONSTANTS.FILE_PREFIX,
+  _filePrefix: string = AUTOMATION_CONSTANTS.FILE_PREFIX,
 ): Promise<File[]> => {
   const config = toolRegistry[operationName as ToolId]?.operationConfig;
   if (!config) {
@@ -170,39 +40,10 @@ export const executeToolOperationWithPrefix = async (
 
   // Merge with default parameters to ensure all required fields are present
   const mergedParameters = { ...config.defaultParameters, ...parameters };
-  const stepEndpoint =
-    (typeof config.endpoint === "function"
-      ? config.endpoint(mergedParameters)
-      : config.endpoint) ?? undefined;
-  await assertSignedPdfsEditable(
-    files,
-    stepEndpoint,
-    !stepEndpoint && !!config.customProcessor,
-  );
 
   try {
-    // Check if tool uses custom processor (like Convert tool)
-    if (config.customProcessor) {
-      const result = await config.customProcessor(mergedParameters, files);
-      return result.files;
-    }
-
-    // Execute based on tool type
-    if (config.toolType === ToolType.multiFile) {
-      return await executeMultiFileOperation(
-        config,
-        mergedParameters,
-        files,
-        filePrefix,
-      );
-    } else {
-      return await executeSingleFileOperation(
-        config,
-        mergedParameters,
-        files,
-        filePrefix,
-      );
-    }
+    const result = await config.customProcessor(mergedParameters, files);
+    return result.files;
   } catch (error) {
     console.error(`❌ ${operationName} failed:`, error);
     throw new Error(
@@ -253,7 +94,7 @@ export const executeAutomationSequence = async (
         operation.parameters || {},
         currentFiles,
         toolRegistry,
-        i === automation.operations.length - 1 ? automationPrefix : "", // Only add prefix to final step
+        i === automation.operations.length - 1 ? automationPrefix : "",
       );
 
       console.log(

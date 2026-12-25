@@ -1,4 +1,3 @@
-import { recordToolUsage } from "@editor/api/toolRecommendations";
 import type { ToolId } from "@editor/types/toolId";
 import type { FileId, ToolOperation } from "@editor/types/file";
 
@@ -78,7 +77,6 @@ export function notifyToolCompleted({
   for (const input of inputs) chainsByFileId.delete(input.id);
   for (const fileId of outputFileIds) rememberChain(fileId, carried);
 
-  void recordToolUsage(toolId, priorChains);
   completionCount += 1;
   listeners.forEach((listener) => listener());
 }

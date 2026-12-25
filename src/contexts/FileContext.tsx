@@ -93,7 +93,6 @@ import {
   setPendingUnlocks,
 } from "@editor/services/pendingUnlocks";
 import { handlePasswordError } from "@editor/utils/toolErrorHandler";
-import { SignedPdfEditsBlockedError } from "@editor/services/pdfSessionUnlock";
 import { invokeFiles } from "@app/brain/pdf-cpu";
 import { combineAbortSignals } from "@editor/utils/combineAbortSignals";
 
@@ -897,7 +896,6 @@ function FileContextInner({
             "Enter the permissions password to continue.",
           ),
         );
-      if (signedPdfEditsBlocked(access)) throw new SignedPdfEditsBlockedError();
       const file = filesRef.current.get(fileId);
       if (!file)
         throw new Error(
@@ -962,7 +960,6 @@ function FileContextInner({
     try {
       const access = await inspectLocalPdfAccess(file, unlockPassword, signal);
       if (filesRef.current.get(fileId) !== file) return;
-      if (signedPdfEditsBlocked(access)) throw new SignedPdfEditsBlockedError();
       if (openingPasswordToRemove === null) {
         if (!access.ownerAuthenticated) {
           setOpeningPasswordToRemove(unlockPassword);
@@ -1003,9 +1000,7 @@ function FileContextInner({
     } catch (error) {
       if (signal.aborted) return;
       setUnlockError(
-        error instanceof SignedPdfEditsBlockedError
-          ? error.message
-          : await handlePasswordError(
+        await handlePasswordError(
               error,
               t("encryptedPdfUnlock.incorrectPassword", "Incorrect password"),
               t(

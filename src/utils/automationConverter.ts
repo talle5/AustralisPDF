@@ -18,7 +18,6 @@ import {
 } from "@editor/types/automation";
 import { ToolRegistry } from "@editor/data/toolsTaxonomy";
 import { downloadFile } from "@editor/services/downloadService";
-import { ToolId } from "@editor/types/toolId";
 
 /**
  * Pipeline configuration format used by folder scanning.
@@ -69,49 +68,19 @@ const sanitizeFilename = (name: string): string =>
  */
 export function convertToFolderScanningConfig(
   automation: AutomationConfig,
-  toolRegistry: Partial<ToolRegistry>,
+  _toolRegistry: Partial<ToolRegistry>,
 ): FolderScanningPipeline {
   return {
     name: automation.name,
     ...(automation.description ? { description: automation.description } : {}),
     ...(automation.icon ? { icon: automation.icon } : {}),
-    pipeline: automation.operations.map((op) => {
-      const toolId = op.operation as ToolId;
-      const toolEntry = toolRegistry[toolId];
-      const endpointConfig = toolEntry?.operationConfig?.endpoint;
-
-      let endpoint: string | undefined;
-
-      if (typeof endpointConfig === "string") {
-        endpoint = endpointConfig;
-      } else if (typeof endpointConfig === "function") {
-        try {
-          endpoint = endpointConfig(op.parameters) ?? undefined;
-        } catch (error) {
-          console.warn(
-            `Failed to resolve dynamic endpoint for operation "${op.operation}". ` +
-              `This may happen if the tool requires specific parameters. ` +
-              `Error: ${error}`,
-          );
-        }
-      }
-
-      if (!endpoint) {
-        console.warn(
-          `No endpoint found for operation "${op.operation}". ` +
-            `This operation may fail in folder scanning. ` +
-            `Using operation type as fallback.`,
-        );
-      }
-
-      return {
-        operation: endpoint || op.operation,
-        parameters: {
-          ...op.parameters,
-          fileInput: "automated",
-        },
-      };
-    }),
+    pipeline: automation.operations.map((op) => ({
+      operation: op.operation,
+      parameters: {
+        ...op.parameters,
+        fileInput: "automated",
+      },
+    })),
     _examples: {
       outputDir: "{outputFolder}/{folderName}",
       outputFileName: "{filename}-{pipelineName}-{date}-{time}",
@@ -170,48 +139,6 @@ export function downloadAutomationConfig(automation: AutomationConfig): void {
   });
 }
 
-/**
- * Build an inverse map of `endpoint string` → `frontend tool ID` from the
- * tool registry. Only static string endpoints are added — dynamic
- * (function) endpoints are matched at parse time by replaying them.
- */
-function buildEndpointToToolIdMap(
-  toolRegistry: Partial<ToolRegistry>,
-): Map<string, ToolId> {
-  const map = new Map<string, ToolId>();
-  for (const [toolId, entry] of Object.entries(toolRegistry)) {
-    const endpoint = entry?.operationConfig?.endpoint;
-    if (typeof endpoint === "string" && !map.has(endpoint)) {
-      map.set(endpoint, toolId as ToolId);
-    }
-  }
-  return map;
-}
-
-/**
- * Try every dynamic endpoint in the registry with the supplied parameters,
- * returning the first tool ID whose endpoint function produces `targetEndpoint`.
- */
-function findDynamicEndpointMatch(
-  targetEndpoint: string,
-  parameters: Record<string, unknown>,
-  toolRegistry: Partial<ToolRegistry>,
-): ToolId | undefined {
-  for (const [toolId, entry] of Object.entries(toolRegistry)) {
-    const endpoint = entry?.operationConfig?.endpoint;
-    if (typeof endpoint === "function") {
-      try {
-        if (endpoint(parameters) === targetEndpoint) {
-          return toolId as ToolId;
-        }
-      } catch {
-        // Endpoint function expected different parameters — ignore.
-      }
-    }
-  }
-  return undefined;
-}
-
 const isToolIdInRegistry = (
   candidate: string,
   toolRegistry: Partial<ToolRegistry>,
@@ -219,7 +146,7 @@ const isToolIdInRegistry = (
 
 /**
  * Parse a folder-scanning pipeline JSON into the native AutomationConfig
- * shape. Endpoint paths are reverse-mapped to frontend tool IDs via the
+ * shape. Operations are matched directly against frontend tool IDs in the
  * supplied registry; unmappable operations are kept verbatim and reported in
  * `unresolvedOperations`.
  */
@@ -239,7 +166,6 @@ export function parseFolderScanningConfig(
     throw new Error("Invalid folder scanning config: missing 'pipeline' array");
   }
 
-  const endpointMap = buildEndpointToToolIdMap(toolRegistry);
   const unresolved: string[] = [];
 
   const operations: AutomationOperation[] = pipeline.map(
@@ -261,27 +187,8 @@ export function parseFolderScanningConfig(
       // Strip the export-time marker so the imported automation runs cleanly.
       const { fileInput: _fileInput, ...parameters } = rawParameters;
 
-      // 1) Direct frontend-tool-id match (handles the converter's fallback when
-      //    no endpoint could be resolved at export time).
       if (isToolIdInRegistry(rawOperation, toolRegistry)) {
         return { operation: rawOperation, parameters };
-      }
-
-      // 2) Static endpoint string match.
-      const staticMatch = endpointMap.get(rawOperation);
-      if (staticMatch) {
-        return { operation: staticMatch, parameters };
-      }
-
-      // 3) Dynamic endpoint match — replay each function endpoint with the
-      //    parameters we have and look for a match.
-      const dynamicMatch = findDynamicEndpointMatch(
-        rawOperation,
-        parameters,
-        toolRegistry,
-      );
-      if (dynamicMatch) {
-        return { operation: dynamicMatch, parameters };
       }
 
       unresolved.push(rawOperation);

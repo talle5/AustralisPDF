@@ -3,7 +3,7 @@ import { Stack, Text, Group, Divider, useMantineTheme } from "@mantine/core";
 import { Button } from "@editor/ui/Button";
 import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
-import { useMultipleEndpointsEnabled } from "@editor/hooks/useEndpointConfig";
+
 import {
   isImageFormat,
   isWebFormat,
@@ -79,7 +79,7 @@ const ConvertSettings = ({
     return endpoints;
   }, []);
 
-  const { endpointStatus, endpointDetails } =
+  const { ,  } =
     useMultipleEndpointsEnabled(allEndpoints);
   const { onEndpointUnavailableClick } = useToolActions();
 
@@ -89,7 +89,7 @@ const ConvertSettings = ({
       !localProcessingOnly &&
       !!onEndpointUnavailableClick &&
       !!endpointKey &&
-      endpointDetails?.[endpointKey]?.reason === "NOT_SUPPORTED_LOCALLY"
+      ?.[endpointKey]?.reason === "NOT_SUPPORTED_LOCALLY"
     );
   };
 
@@ -108,7 +108,7 @@ const ConvertSettings = ({
     const endpointKey = EXTENSION_TO_ENDPOINT[fromExt]?.[toExt];
     if (!endpointKey) return false;
 
-    const isAvailable = endpointStatus[endpointKey] === true;
+    const isAvailable = [endpointKey] === true;
     return isAvailable;
   };
 
@@ -163,8 +163,8 @@ const ConvertSettings = ({
     return filteredOptions;
   }, [
     parameters.fromExtension,
-    endpointStatus,
-    endpointDetails,
+    ,
+    ,
     onEndpointUnavailableClick,
     hideUnavailableConversions,
     conversionStatus,
@@ -201,8 +201,8 @@ const ConvertSettings = ({
     return enhanced;
   }, [
     parameters.fromExtension,
-    endpointStatus,
-    endpointDetails,
+    ,
+    ,
     onEndpointUnavailableClick,
     hideUnavailableConversions,
     conversionStatus,

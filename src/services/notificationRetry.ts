@@ -3,10 +3,6 @@ import {
   indexedDBManager,
   type DatabaseConfig,
 } from "@editor/services/indexedDBManager";
-import {
-  REMOVE_PASSWORD_ENDPOINT,
-  REPAIR_ENDPOINT,
-} from "@editor/constants/toolEndpoints";
 import type { FileId } from "@editor/types/file";
 import { uploadableFile } from "@editor/utils/uploadableFile";
 
@@ -210,14 +206,6 @@ export interface RetryOutcome {
   files?: RetryOutputFile[];
 }
 
-/** Unlock a held document for a failure with no stashed operation, e.g. a policy run. */
-export async function unlockLocalDocument(
-  fileId: string,
-  password: string,
-): Promise<RetryOutcome> {
-  return postDocuments(REMOVE_PASSWORD_ENDPOINT, {}, [fileId], password);
-}
-
 /** The inputs a retry of `payload` would send: the whole batch, or the one document named. */
 export function retryInputIds(
   payload: RetryPayload,
@@ -268,38 +256,6 @@ export interface RepairOutcome {
   /** The server's code for the refusal, so a caller can tell a permanent one from a retryable. */
   errorCode?: string | null;
   repaired?: RepairedDocument[];
-}
-
-/**
- * Rewrites each held document through the repair tool. All or nothing: a re-run whose batch
- * still holds one unrepaired input fails exactly as it did before, so a partial result is not
- * worth adopting.
- */
-export async function repairDocuments(
-  fileIds: readonly string[],
-): Promise<RepairOutcome> {
-  const usable = fileIds.filter(isUsableId);
-  if (usable.length === 0) {
-    return { ok: false, reason: "fileMissing", message: null };
-  }
-
-  const repaired: RepairedDocument[] = [];
-  // The endpoint takes one document and answers with one, so a batch is one call per file.
-  for (const fileId of usable) {
-    const outcome = await postDocuments(REPAIR_ENDPOINT, {}, [fileId], null);
-    if (!outcome.ok) {
-      return {
-        ok: false,
-        reason: outcome.reason,
-        message: outcome.message,
-        errorCode: outcome.errorCode,
-      };
-    }
-    const file = outcome.files?.[0];
-    if (!file) return { ok: false, reason: "notRetryable", message: null };
-    repaired.push({ fileId, file });
-  }
-  return { ok: true, repaired };
 }
 
 /** Re-runs the stashed operation over documents this browser has just produced. */

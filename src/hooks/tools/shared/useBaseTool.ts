@@ -1,5 +1,4 @@
 import { useEffect, useCallback, useRef } from "react";
-import { useEndpointEnabled } from "@editor/hooks/useEndpointConfig";
 import { useViewScopedFiles } from "@editor/hooks/tools/shared/useViewScopedFiles";
 import { BaseToolProps } from "@editor/types/tool";
 import { ToolOperationHook } from "@editor/hooks/tools/shared/useToolOperation";
@@ -80,10 +79,6 @@ export function useBaseTool<
   // Tool-specific hooks
   const params = useParams();
   const operation = useOperation();
-
-  // Endpoint validation using parameters hook
-  const { enabled: endpointEnabled, loading: endpointLoading } =
-    useEndpointEnabled(params.getEndpointName());
 
   usePdfAccess(undefined);
   // Standard computed state - defined early so it's available in useEffects
@@ -203,8 +198,8 @@ export function useBaseTool<
     operation,
 
     // Endpoint validation
-    endpointEnabled,
-    endpointLoading,
+    endpointEnabled:true,
+    endpointLoading:false,
     // Handlers
     handleExecute,
     handleThumbnailClick,

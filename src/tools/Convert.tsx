@@ -171,7 +171,7 @@ const Convert = ({ onPreviewFile, onComplete, onError }: BaseToolProps) => {
       loadingText: t("convert.converting", "Converting..."),
       onClick: handleConvert,
       isVisible: !hasResults,
-      endpointEnabled: endpointEnabled,
+      
       paramsValid: convertParams.validateParameters(),
       testId: "convert-button",
     },

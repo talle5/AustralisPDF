@@ -5,7 +5,6 @@ import {
   isQrContentWithinLimit,
   validateAddStampParameters,
 } from "@editor/components/tools/addStamp/useAddStampParameters";
-import { addStampToApiParams } from "@editor/components/tools/addStamp/useAddStampOperation";
 
 const qrParams = (stampText: string) => ({
   ...defaultParameters,
@@ -29,11 +28,5 @@ describe("QR stamp parameters", () => {
     expect(threeByteChars.length).toBeLessThan(MAX_QR_CONTENT_BYTES);
     expect(isQrContentWithinLimit(threeByteChars)).toBe(false);
     expect(validateAddStampParameters(qrParams(threeByteChars))).toBe(false);
-  });
-
-  it("sends the content as stampText", () => {
-    const apiParams = addStampToApiParams(qrParams("https://example.com"));
-    expect(apiParams.stampType).toBe("qr");
-    expect(apiParams.stampText).toBe("https://example.com");
   });
 });

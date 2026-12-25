@@ -18,7 +18,6 @@ import {
 import { adjustContrastOperationConfig } from "@editor/hooks/tools/adjustContrast/useAdjustContrastOperation";
 import { getSynonyms } from "@editor/utils/toolSynonyms";
 import { useProprietaryToolRegistry } from "@editor/data/useProprietaryToolRegistry";
-import { classifyOperationConfig } from "@editor/hooks/tools/classify/useClassifyOperation";
 import { compressOperationConfig } from "@editor/hooks/tools/compress/useCompressOperation";
 import { splitOperationConfig } from "@editor/hooks/tools/split/useSplitOperation";
 import { addPasswordOperationConfig } from "@editor/hooks/tools/addPassword/useAddPasswordOperation";
@@ -1086,7 +1085,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.AI,
         maxFiles: -1,
         endpoints: ["classify-and-label"],
-        operationConfig: asRegistryConfig(classifyOperationConfig),
+        operationConfig: undefined,
         automationSettings: null,
         // Pipeline-only: there is no interactive classify tool to open in the editor.
         hiddenFromToolList: true,
@@ -1195,8 +1194,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       const toolId = key as ToolId;
       if (isSuperToolId(toolId)) {
         superTools[toolId] = entry;
-      } else if (isLinkToolId(toolId)) {
-        linkTools[toolId] = entry;
       } else {
         regularTools[toolId] = entry;
       }

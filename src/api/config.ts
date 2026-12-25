@@ -24,14 +24,6 @@ export type EndpointAvailabilityMap = Record<
   EndpointAvailabilityDetails
 >;
 
-export async function fetchEndpointsAvailability(): Promise<EndpointAvailabilityMap> {
-  return {};
-}
-
-export async function fetchEndpointEnabled(_endpoint: string): Promise<boolean> {
-  return true;
-}
-
 export interface FooterInfo {
   analyticsEnabled?: boolean;
   termsAndConditions?: string;
@@ -39,12 +31,4 @@ export interface FooterInfo {
   accessibilityStatement?: string;
   cookiePolicy?: string;
   impressum?: string;
-}
-
-export async function fetchFooterInfo(): Promise<FooterInfo> {
-  return { analyticsEnabled: false };
-}
-
-export async function fetchGroupEnabled(_group: string): Promise<boolean> {
-  return true;
 }

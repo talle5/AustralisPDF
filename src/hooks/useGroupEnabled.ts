@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchGroupEnabled } from "@editor/api/config";
 import { qk } from "@editor/query/keys";
 import { CONFIG_STALE_TIME } from "@editor/query/staleTime";
 import type { GroupEnabledResult } from "@editor/types/groupEnabled";
@@ -10,7 +9,7 @@ export type { GroupEnabledResult };
 export function useGroupEnabled(group: string): GroupEnabledResult {
   const { data, isPending } = useQuery({
     queryKey: qk.groupEnabled(group),
-    queryFn: () => fetchGroupEnabled(group),
+    queryFn: () => true,
     staleTime: CONFIG_STALE_TIME,
   });
 

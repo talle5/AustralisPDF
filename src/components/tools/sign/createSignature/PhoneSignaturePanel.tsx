@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { useMobileTransferSession } from "@editor/hooks/useMobileTransferSession";
+
 import { Banner } from "@editor/ui/Banner";
 import { Icon } from "@editor/ui/Icon";
 import type { MobileSignaturePayload } from "@editor/components/tools/sign/MobileSignatureModal";

@@ -207,7 +207,7 @@ const AddStamp = ({ onPreviewFile, onComplete, onError }: BaseToolProps) => {
       isVisible: !hasResults,
       loadingText: t("loading"),
       onClick: handleExecute,
-      endpointEnabled: endpointEnabled,
+      
       paramsValid: params.validateParameters(),
     },
     review: {

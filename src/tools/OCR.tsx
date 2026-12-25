@@ -137,7 +137,7 @@ const OCR = ({ onPreviewFile, onComplete, onError }: BaseToolProps) => {
       loadingText: t("loading"),
       onClick: handleOCR,
       isVisible: !hasResults,
-      endpointEnabled: endpointEnabled,
+      
       paramsValid: hasValidSettings,
     },
     review: {

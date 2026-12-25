@@ -1,25 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMultipleEndpointsEnabled } from "@editor/hooks/useEndpointConfig";
-import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useGroupSigningEnabled } from "@editor/hooks/useGroupSigningEnabled";
 import { getDisabledLabel } from "@editor/components/tools/fullscreen/shared";
 import type {
   QuickNavToolReasons,
   QuickNavEntryId,
 } from "@editor/contexts/QuickNavHostContext";
-import type { ToolId } from "@editor/types/toolId";
-
-const ENTRY_ENDPOINTS = {
-  automate: ["automate"],
-  sign: ["sign"],
-  certSign: ["cert-sign"],
-} satisfies Partial<Record<ToolId, string[]>>;
-
-// Object.keys widens to string, which a tool-id-keyed record can't be indexed by.
-const ENDPOINT_ENTRIES = Object.keys(
-  ENTRY_ENDPOINTS,
-) as (keyof typeof ENTRY_ENDPOINTS)[];
 
 /** Shared signing is a feature toggle rather than an endpoint, so it has its own cause. */
 type EndpointCause = "missingDependency" | "disabledByAdmin";
@@ -59,61 +44,13 @@ function remember(causes: Causes): void {
   }
 }
 
-function causesFor(
-  endpointStatus: Record<string, boolean>,
-  endpointDetails: Record<string, { reason?: string | null }>,
-): Causes {
-  const causes: Causes = {};
-  for (const entry of ENDPOINT_ENTRIES) {
-    const off = ENTRY_ENDPOINTS[entry].filter(
-      (name) => endpointStatus[name] === false,
-    );
-    if (off.length === 0) continue;
-    causes[entry] = off.some(
-      (name) => endpointDetails[name]?.reason === "DEPENDENCY",
-    )
-      ? "missingDependency"
-      : "disabledByAdmin";
-  }
-  return causes;
-}
-
 /** Why a rail entry can't be used. Null means no answer yet, an empty map nothing wrong. */
 export function useQuickNavToolReasons(): QuickNavToolReasons | null {
   const { t } = useTranslation();
-  const endpoints = useMemo(() => Object.values(ENTRY_ENDPOINTS).flat(), []);
-  const { endpointStatus, endpointDetails, loading } =
-    useMultipleEndpointsEnabled(endpoints);
 
   // Read once: later reads would fight the live answer.
   const [remembered] = useState(readRemembered);
-
-  const { loading: configLoading } = useAppConfig();
-  const groupSigningEnabled = useGroupSigningEnabled();
-
-  const live = useMemo(() => {
-    // A half answer would dim entries it can't see yet.
-    if (loading || configLoading) return null;
-    const causes = causesFor(endpointStatus, endpointDetails);
-    if (!groupSigningEnabled) {
-      causes.sharedSign = "groupSigningOff";
-    }
-    return causes;
-  }, [
-    loading,
-    configLoading,
-    endpointStatus,
-    endpointDetails,
-    groupSigningEnabled,
-  ]);
-
-  // Keyed on contents: the object is rebuilt every render.
-  const liveKey = live ? JSON.stringify(live) : null;
-  useEffect(() => {
-    if (liveKey) remember(JSON.parse(liveKey) as Causes);
-  }, [liveKey]);
-
-  const causes = live ?? remembered;
+  const causes = remembered;
 
   return useMemo(() => {
     if (!causes) return null;
